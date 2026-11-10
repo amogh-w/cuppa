@@ -122,7 +122,7 @@ Gallery: **Selection A** (segmented with sliding thumb, underline tabs, chips).
 <div class="flex flex-wrap gap-2" data-chips><button class="chip" aria-pressed="true">Action</button><button class="chip" aria-pressed="false">Drama</button></div>
 ```
 
-- Segmented: switch between 2-4 views of the same content. Add `seg-accent` for an accent-filled thumb.
+- Segmented: switch between 2-4 views of the same content. Add `seg-accent` for an accent-filled thumb and `seg-fill` to stretch it to the full width with equal columns. Buttons may hold an icon plus a label; they sit side by side.
 - Underline tabs: 3+ sections within a page.
 - Chips: multi-select filters. `aria-pressed="true"` fills the chip with the accent.
 - Rows of chips, tabs or posters scroll sideways with hidden scrollbars. `ui.js` makes them work with a mouse too, with no markup: a vertical wheel scrolls short rows (up to 72px tall) sideways, and click-and-drag scrolls any row. Tall strips keep the wheel for page scrolling. Touch is untouched.

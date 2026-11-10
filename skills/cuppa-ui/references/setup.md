@@ -47,6 +47,7 @@ Copy `ui/theme.js` and `ui/ui.js` to the folder the app serves (or inline them).
 
 - **Static folder or any framework:** serve `app.css`, `icons.svg`, `theme.js`, `ui.js` as normal static files.
 - **Vite or similar:** put the outputs in `public/`, or import the CSS file; keep `theme.js` as a classic script in `<head>`.
+- **Vite + React (Local Scan):** skip the Tailwind CLI. Install `tailwindcss` and `@tailwindcss/vite`, add `tailwindcss()` to the Vite plugins and import `ui/kit.css` from your app stylesheet; the plugin builds it. `ui.js` only wires static markup, so React screens need `assets/react/kit.tsx` (copy it into the app): `Seg` (sliding thumb), `Select` (field plus chevron), `Dialog` (native `<dialog>`), `ask()` (wraps `UI.confirm`) and `tone()` (sets `--accent` for a badge). Keep `ui.js` loaded for `UI.confirm` and `UI.toast`. A sticky top bar needs a z-index above the kit's `seg` labels (30 is enough).
 - **Rust (axum) with embedded assets:** `const CSS: &str = include_str!("../web/app.css");` and serve it at `/app.css` with `content-type: text/css`; serve `icons.svg` as `image/svg+xml`. Commit the generated files so `cargo build` does not need Node. Regenerate with `npm run build` after changing markup.
 
 Commit the generated `app.css` and `icons.svg` when the app is built without Node on the deploy side; otherwise ignore them and build in CI.
