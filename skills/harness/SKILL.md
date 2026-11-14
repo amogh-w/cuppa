@@ -29,6 +29,11 @@ Run from anywhere; the script finds the masters relative to itself. `<h>` is `no
 
 ## Workflows
 
+**Testing while iterating:** keep each change's loop short. After an edit, run only the tests of the code you touched:
+`cargo test <module_or_test_name>` (or `cargo test --test <file>` for an integration test file) in the project, and
+`node --test shared/<name>.test.mjs` for a shared JS file. Run the full `<h> check` once, right before committing, never
+after every edit. Rebuild CSS only after a kit or markup change, and restart a running app only when its server code changed.
+
 **Change shared code:** edit the file in `shared/`, run `node --test shared/*.test.mjs` if it is JS, `sync --write`, then `check`. Format Rust masters with the repo's `shared/rustfmt.toml` (`rustfmt --edition 2021 <file>`), otherwise each project's `cargo fmt --check` reports drift.
 
 **Change the kit:** edit the cuppa-ui master (its SKILL.md says how), `sync --write`, rebuild each project's CSS (`npm run build`), bump the service worker only if the project says so, then `check`.
