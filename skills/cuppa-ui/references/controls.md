@@ -20,6 +20,18 @@ Shape: every button uses one radius, `--r-ctl` (follows the Corner radius contro
 
 Sizes: `btn-sm` (32px), default (44px), `btn-lg` (56px). Full width: `btn-block`. Icon only: `btn-icon` (40px square, needs `aria-label`).
 
+Toolbar of equal buttons: wrap them in `btn-grid`. It fits as many equal columns as the width allows (each at least
+`--btn-min`, default 7.25rem) and wraps the rest onto rows of the same widths, so a destructive button never ends up
+alone and narrower on its own row. Prefer it over a flex row with `flex-wrap` when the buttons are siblings of equal weight.
+
+```html
+<div class="btn-grid" role="toolbar" aria-label="Page tools">
+  <button class="btn btn-sm btn-gray"><svg class="size-4"><use href="/icons.svg#rotate-ccw"/></svg>Left</button>
+  <button class="btn btn-sm btn-gray"><svg class="size-4"><use href="/icons.svg#copy"/></svg>Duplicate</button>
+  <button class="btn btn-sm btn-danger-tinted"><svg class="size-4"><use href="/icons.svg#trash-2"/></svg>Delete</button>
+</div>
+```
+
 ```html
 <button class="btn btn-filled">Continue</button>
 <button class="btn btn-tinted"><svg class="size-4"><use href="/icons.svg#download"/></svg>Download</button>

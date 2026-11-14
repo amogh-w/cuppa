@@ -50,6 +50,11 @@ Copy `ui/theme.js` and `ui/ui.js` to the folder the app serves (or inline them).
 - **Vite + React (Local Scan):** skip the Tailwind CLI. Install `tailwindcss` and `@tailwindcss/vite`, add `tailwindcss()` to the Vite plugins and import `ui/kit.css` from your app stylesheet; the plugin builds it. `ui.js` only wires static markup, so React screens need `assets/react/kit.tsx` (copy it into the app): `Seg` (sliding thumb), `Select` (field plus chevron), `Dialog` (native `<dialog>`), `ask()` (wraps `UI.confirm`) and `tone()` (sets `--accent` for a badge). Keep `ui.js` loaded for `UI.confirm` and `UI.toast`. A sticky top bar needs a z-index above the kit's `seg` labels (30 is enough).
 - **Rust (axum) with embedded assets:** `const CSS: &str = include_str!("../web/app.css");` and serve it at `/app.css` with `content-type: text/css`; serve `icons.svg` as `image/svg+xml`. Commit the generated files so `cargo build` does not need Node. Regenerate with `npm run build` after changing markup.
 
+**Caching:** serve every file whose name does not change between builds (`index.html`, `theme.js`, `ui.js`,
+`icons.svg`, an unhashed `app.css`) with `Cache-Control: no-cache`. Without a header browsers cache them by heuristic,
+keep the old `index.html` and run the previous build after a rebuild, even after Ctrl+F5 (seen in Local Scan). Hashed
+files (Vite's `assets/*`) can be cached long. An image whose URL names exactly what it shows can be `immutable`.
+
 Commit the generated `app.css` and `icons.svg` when the app is built without Node on the deploy side; otherwise ignore them and build in CI.
 
 ## Preview the kit
