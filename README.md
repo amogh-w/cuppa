@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/hero.svg" alt="cuppa: one look, shared code and a playbook for every app" width="100%"></p>
+<p align="center"><img src="docs/hero.svg?v=0.6.1" alt="cuppa: one look, shared code and a playbook for every app" width="100%"></p>
 
 <p align="center">
   <img alt="version" src="https://img.shields.io/badge/version-0.6.1-b4befe?style=flat-square&labelColor=1e1e2e">
