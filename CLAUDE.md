@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repo is
 
-The source of the `cuppa` Claude Code plugin. It holds the **masters** for two things that other projects (AppOne, AppTwo: Rust/axum daemons serving a phone PWA) keep copies of:
+The source of the `cuppa` Claude Code plugin. It holds the **masters** for what the projects that use it keep copies of:
 
 - **cuppa-ui kit** in `skills/cuppa-ui/assets` (Tailwind v4 + Catppuccin, offline, no CDN/webfonts). Entry points: `src/kit.css`, `src/palette.css`, `ui.js`, `theme.js`, `scripts/icons.mjs`, `icons.txt`/`icons.svg`.
 - **Shared code** in `shared/` (pairing, dashboard, tray, sleep timer, netguard, applog, `remote-client.js`, `rustfmt.toml`). These are not a crate here; they are copied into projects' `src/`.
