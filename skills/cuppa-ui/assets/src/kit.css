@@ -232,6 +232,22 @@
   .skel { @apply relative overflow-hidden rounded-lg bg-surface0; }
   .skel::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ctp-text) 9%, transparent), transparent); transform: translateX(-100%); animation: shimmer 1.4s infinite; }
 
+  /* ---- Appear: nothing pops in ----
+     Children added to an .appear container (and an .appear-self element whenever it is shown) fade and rise in.
+     It is an animation, not a transition, so it never overrides a child's own press or color transitions.
+     Fill the container with UI.setChildren(), which keeps unchanged children in place, so only new ones play.
+     Do not put a looping loader directly inside .appear: wrap it, or the appear animation replaces its spin. */
+  .appear > *, .appear-self { animation: appear 0.28s var(--ease) backwards; }
+
+  /* ---- Page transitions (UI.go) ----
+     One view transition per page change: "push" slides forward, "pop" slides back, "fade" cross-fades (tabs).
+     Give persistent chrome its own name (view-transition-name: app-header / app-bar) so it stays put. */
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.28s; animation-timing-function: var(--ease); }
+  html[data-nav="push"]::view-transition-old(root) { animation-name: page-out-left; }
+  html[data-nav="push"]::view-transition-new(root) { animation-name: page-in-right; }
+  html[data-nav="pop"]::view-transition-old(root) { animation-name: page-out-right; }
+  html[data-nav="pop"]::view-transition-new(root) { animation-name: page-in-left; }
+
   /* ---- Overlays (native <dialog>, popover) ---- */
   dialog { @apply m-auto max-h-none max-w-none bg-transparent p-0 text-text; }
   dialog::backdrop { background: color-mix(in srgb, var(--ctp-crust) var(--scrim, 55%), transparent); backdrop-filter: blur(var(--scrim-blur, 0px)); opacity: 0; transition: opacity 0.25s ease, display 0.25s allow-discrete, overlay 0.25s allow-discrete; }
@@ -293,6 +309,11 @@ svg:has(> use) { stroke-width: var(--icon-sw, 2); }
 @keyframes drop { from { transform: translateY(-140%); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes shake { 0%, 100% { transform: none; } 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes appear { from { opacity: 0; transform: translateY(6px); } }
+@keyframes page-in-right { from { opacity: 0; transform: translateX(36px); } }
+@keyframes page-in-left { from { opacity: 0; transform: translateX(-36px); } }
+@keyframes page-out-left { to { opacity: 0; transform: translateX(-36px); } }
+@keyframes page-out-right { to { opacity: 0; transform: translateX(36px); } }
 
 .anim.m-pop { animation: pop var(--m-dur, 0.55s) var(--m-ease, var(--ease)); }
 .anim.m-slide { animation: slideup var(--m-dur, 0.5s) var(--m-ease, var(--ease)); }

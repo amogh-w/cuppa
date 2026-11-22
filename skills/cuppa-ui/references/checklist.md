@@ -21,6 +21,8 @@ Run through this before calling a screen done. Open it in Latte and Mocha at pho
 - [ ] Dialogs use `<dialog>`, close with Escape and the backdrop, and have a visible dismiss button.
 - [ ] Disruptive or hard-to-undo actions (quit, delete, reset, anything that ends playback or starts a big job) go through `UI.confirm`; instant reversible ones do not.
 - [ ] Loading, empty and error states exist for every data view (skeleton or spinner, empty state, retry).
+- [ ] Nothing pops in: new list items and newly shown parts fade in (`.appear`, `.appear-self`); page changes use `UI.go()`.
+- [ ] Nothing flashes: re-renders keep unchanged nodes (`UI.setChildren()`), cached images show at once (`UI.reveal()`), a loading page shows its own skeleton, and the last data shown is rendered from storage on start.
 - [ ] Press feedback works on touch (buttons scale, rows highlight).
 - [ ] Animations follow `motion.md`: transform and opacity only, 150ms / 200ms / 260-500ms, `var(--ease)`. Nothing breaks when animations are disabled.
 - [ ] `node <plugin>/scripts/harness.mjs lint` reports no findings.
@@ -51,3 +53,6 @@ Run through this before calling a screen done. Open it in Latte and Mocha at pho
 | Hard-coded dark or light colors | tokens, so all four flavors work |
 | Loading a webfont or icon font | system stack and the sprite |
 | Spinners for whole-page loading | skeleton blocks shaped like the content |
+| `replaceChildren()` on every update from the server | `UI.setChildren()`, so only what changed moves |
+| Fading every `<img>` from opacity 0 | `UI.reveal()`, which only fades pictures that are slow to load |
+| Hiding the old page, then animating the new one in | `UI.go()`: one view transition, no blank frame |

@@ -110,3 +110,8 @@ Top bar with back button and large title:
 Breadcrumbs: `t-sub flex items-center gap-1.5 text-subtext0` with accent links and chevron-right separators. Pagination: `btn btn-icon btn-gray btn-sm` arrows with small page buttons (`btn btn-sm btn-filled size-8 px-0` for current, `btn-plain` for others). Page dots: a row of `size-1.5 rounded-full bg-surface2` with the active one `h-1.5 w-5 bg-accent`.
 
 Choosing: 3-5 top-level destinations on mobile use the tab bar (or the floating bar for content apps); two-level hierarchies get a top bar with Back; desktop widths get the sidebar.
+
+A full-screen view with fixed bars (a now-playing screen between the top bar and the bottom controls): make the page
+a full-height flex column (`min-height: 100dvh`, bottom padding equal to the bar plus the safe-area inset) and centre
+its content with `justify-content: safe center`. `safe` falls back to top alignment when the content is taller than
+the space, so nothing is cut off on small phones.

@@ -36,6 +36,7 @@ One small kit (CSS + about 2 KB gzipped of JS + an icon sprite) that gives every
 - **Targets and type:** 44px minimum hit area, 17px body, system font stack (SF Pro on Apple, Segoe UI on Windows). No webfonts.
 - **Icons:** Lucide only, from the sprite. No emoji as icons. Icon-only buttons need `aria-label`.
 - **Motion:** only `transform` and `opacity`; durations 150ms, 200ms (opacity half of a fade) or 260-500ms; one easing curve. `references/motion.md` is the only place the numbers are written. Reduced motion is already honored.
+- **No pop-in, no flash:** new items and shown parts fade in (`.appear`, `.appear-self`), page changes are one view transition (`UI.go`), re-renders keep unchanged nodes (`UI.setChildren`), images go through `UI.reveal`. See `references/motion.md`.
 - **Overlays:** native `<dialog>` and `popover`. No overlay libraries.
 - **Offline:** no CDN scripts, fonts or images from third parties. Everything the page needs is built locally.
 - **Both themes:** every screen must read well in Latte (light) and Mocha (dark).

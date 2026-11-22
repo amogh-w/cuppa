@@ -26,6 +26,8 @@ This page is the only authority for motion. Project docs link here and never res
 | menu pop | `menu` |
 | toast drop-in | `UI.toast()` |
 | accordion chevron rotate | `details.acc` |
+| children fade and rise in when inserted | `.appear` container, `.appear-self` element |
+| page push, pop and cross-fade | `UI.go()` with the View Transitions CSS in `kit.css` |
 
 ## Keyframes available
 
@@ -44,7 +46,15 @@ Entrance helpers: add `anim` plus one of `m-pop`, `m-slide`, `m-fade`, `m-shake`
 
 - Error in a field: add `m-shake anim` to the field once, together with the red ring.
 - New item in a list: `anim m-pop` on the new row for the first render only.
-- Page change: no animation, or a 260ms fade with a small `translateX`. Never slide full pages on desktop.
+- Page change: `UI.go(() => showPage(id), "push" | "pop" | "fade")`. Going deeper pushes, Back pops, tabs fade.
+  Work out the direction from a depth per page (`{ list: 1, details: 2 }`), not from which button was pressed, so a
+  page change the server drives animates the right way too. Give the top bar and tab bar a `view-transition-name`
+  so they stay still while the page moves. Updates inside a page are not page changes: apply them directly. Never
+  slide full pages on desktop: use `"fade"` there.
+- Live data (a list mirrored from a server): render it into an `.appear` container with `UI.setChildren()`. The
+  first render plays for every item, later updates only for what is new, so mirroring never flickers.
+- Something shown or hidden with `hidden` (a pill, a banner, a section): add `appear-self` so it fades in instead
+  of popping.
 - Optimistic updates: change the UI immediately, then animate the correction if the server disagrees.
 
 ## Loading and entrance helpers (`ui.js`)
@@ -53,6 +63,17 @@ Entrance helpers: add `anim` plus one of `m-pop`, `m-slide`, `m-fade`, `m-shake`
 - `UI.reveal(img)`: put the `<img>` inside a `.skel` wrapper. The wrapper shimmers until the picture has loaded, then the picture fades in and the shimmer is removed. In long rows, put `.skel` on the first few wrappers only (about 6), because every shimmer is a running animation.
 - `UI.loadBg(el, url, callback)`: a background image that fades in once loaded. Put a `.skel` layer behind it and remove it in the callback.
 - Status that is waiting on a connection: `animate-pulse` (opacity only) on the status dot.
+
+No flashes:
+
+- A page that is loading shows its own skeleton, never another screen's fallback (for example a control pad) for a
+  split second.
+- Remember the last data a page showed (an `<app>_` storage key) and render it at once on start, before the
+  connection is up; then skip updates identical to what is shown.
+- Images: always go through `UI.reveal()`. It leaves cached pictures alone and only fades in ones that are still
+  loading after 80ms; fading every picture from 0 makes each re-render flash the placeholder color.
+- Prefer CSS (`@starting-style`, `.appear`, View Transitions) to a JS animation library. If a project adds one for
+  springs, it vendors the file (offline rule) and removes the matching CSS `:active` scale so presses don't double.
 
 Which loader where: skeletons for a page, list or image that is loading; `spin-ring` on a button or row while its action runs (hide it when the result arrives, and give it a timeout so it can never spin forever); `spin-dots` for "more is still arriving" at the end of a list.
 
