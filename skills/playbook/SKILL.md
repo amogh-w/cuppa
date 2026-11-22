@@ -1,0 +1,58 @@
+---
+name: playbook
+description: The user's accumulated build knowledge, kept so it never has to be rediscovered. Use at the start of any new app or tool, when reverse engineering an app, protocol, API or binary, when hitting a problem that may have been solved in an earlier project, and at the end of a piece of work to record what was learned. Triggers on "reverse engineer", "new project", "from scratch", "have I solved this before", "what did I learn", "add to the playbook", "capture learnings".
+---
+
+# playbook
+
+Everything learned while building the user's apps lives here, so the next project starts from known ground. The other two skills cover one area each (`cuppa-ui`: look, `harness`: shared code and syncing). This one covers the rest: how to approach work, and what turned out to be true.
+
+## Before starting work
+
+1. Read `references/index.md`. It lists every topic with a one-line summary.
+2. Open only the topic files that match the task (reverse engineering, a new app from scratch, a platform, a protocol).
+3. Say which entries you are relying on. If an entry looks outdated, check it against the code before trusting it.
+
+## While working
+
+Note anything non-obvious as it happens: a dead end and why, a tool that saved hours, a behaviour the docs got wrong, a decision and its reason. Do not wait until the end, because details are lost by then.
+
+## After finishing (capture)
+
+When a task ends, when something non-obvious was learned mid-task, or when the user says "add to the playbook":
+
+1. Pick the topic in `references/index.md`. If none fits, make a new one.
+2. Write the entry as a general fact about the technique or platform: what was true, how it was found out, when it applies (`references/entry-template.md`). Never name a project, a project path or a person, so the playbook works for any project, old or new.
+3. Add it with the harness, from any project:
+
+   ```
+   node <source repo>\scripts\harness.mjs learn --topic "<topic>" --title "<fact>" --detail "<text>" --found "<how>" --use "<when>"
+   ```
+
+   A new topic also needs `--about "<one line for the index>"`. The command refuses duplicates and refuses to run from the plugin cache.
+4. If an entry is now wrong, edit the topic file in the source repo to fix or delete it. A wrong entry costs more than a missing one.
+5. If the lesson is code that more than one app needs, it belongs in `shared/` (see the `harness` skill), and the playbook entry only points there.
+6. Tell the user what was added and where, so they can review it before it is released.
+
+## Getting the update to every project
+
+A project's Claude session reads the plugin from the installed copy (`~/.claude/plugins/cache`), which is a snapshot. The source repo is the only place to write. The loop is:
+
+1. **Write** in the source repo with `learn` (above). Find the source repo's path in the `harness` skill; the harness script must be the one inside that git checkout.
+2. **Release:** `node <source repo>\scripts\harness.mjs release` bumps the version in `.claude-plugin/plugin.json` (`--bump minor` or `major` for bigger changes). Run the tests (`node --test "tests/*.test.mjs" "shared/*.test.mjs"`), then commit. Commit and push only when the user asks.
+3. **Publish:** push to the plugin's git remote. That is what makes it available to other machines and other people who installed it from the marketplace.
+4. **Pull:** run `/plugin update cuppa@cuppa` in each place the plugin is installed. Without the version bump Claude Code does not see a change. Until then a project keeps reading the old snapshot; to test an unreleased change use `claude --plugin-dir <source repo>`.
+
+If the project that made the discovery is running in a session without access to the source repo (another machine, a cloud session), write the entry text in the reply and ask the user to add it, rather than editing the cache.
+
+## What belongs here
+
+Worth recording: methods that worked, tool choices and why, platform quirks, protocol facts, failure modes, and decisions with their reasons.
+
+Not worth recording: anything derivable by reading the project's code, step-by-step logs of one session, or secrets, tokens, keys and private data from the apps being studied. For reverse engineering, record the method and the findings about structure, not copies of third-party code or credentials.
+
+## Layout
+
+- `references/index.md`: the table of contents. Keep one line per topic.
+- `references/entry-template.md`: the shape of an entry.
+- `references/<topic>.md`: one file per topic, newest entries first. Topics: new app, reverse engineering, security, Windows and Rust, Windows tools and installers, local AI and OCR, data and caching, web front end, themes and forks, dev environment.

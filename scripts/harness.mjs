@@ -7,6 +7,9 @@
 //   node harness.mjs lint [id]           check each project's own UI sources against the cuppa-ui rules (exit 1 on any finding)
 //   node harness.mjs check [id]          run scripts/check.ps1 of every project (or one), then the plugin's own tests
 //   node harness.mjs init <dir> --id <id> [--force]   scaffold check script, CI, rustfmt.toml, CLAUDE.md and README.md
+//   node harness.mjs learn --topic <t> --title "<fact>" --detail "<text>" [--found ..] [--use ..] [--about ..]
+//                                        add a playbook entry (source repo only; --about is needed for a new topic)
+//   node harness.mjs release [--bump patch|minor|major]   bump the plugin version so `/plugin update` picks up changes
 //
 // The masters are skills/cuppa-ui/assets (the kit) and shared/ (code). Both are found relative to this file, so
 // the script behaves the same from the source repo and from the plugin cache. Edit masters in the source repo.
@@ -16,6 +19,7 @@ import { spawnSync } from "node:child_process";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { lintProject } from "./lint.mjs";
+import { addEntry, bumpVersion, isSourceRepo } from "./playbook.mjs";
 
 const PLUGIN_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -197,8 +201,34 @@ function main(argv) {
       console.log(`Next: add "${id}" to harness.json (see skills/harness/references/new-project.md), then run status.`);
       return 0;
     }
+    case "learn": {
+      if (!isSourceRepo(PLUGIN_ROOT)) {
+        console.error("learn writes to the plugin's source repo, but this copy is not a git checkout (the plugin cache?). Run the harness from the source repo.");
+        return 2;
+      }
+      try {
+        const { file, created } = addEntry(PLUGIN_ROOT, {
+          topic: value("--topic"), title: value("--title"), found: value("--found"),
+          detail: value("--detail"), use: value("--use"), about: value("--about"),
+        });
+        console.log(`${created ? "created" : "added to"} ${file}`);
+        console.log("Next: when you are done adding, run `harness.mjs release`, commit, push, then `/plugin update cuppa@cuppa` wherever else it is used.");
+        return 0;
+      } catch (e) {
+        console.error(e.message);
+        console.error('usage: harness.mjs learn --topic <topic> --title "<fact>" --detail "<text>" [--found "<how>"] [--use "<when>"] [--about "<index line, new topics only>"]');
+        return 2;
+      }
+    }
+    case "release": {
+      if (!isSourceRepo(PLUGIN_ROOT)) return console.error("release works only in the plugin's source repo (a git checkout).") ?? 2;
+      const { from, to } = bumpVersion(PLUGIN_ROOT, value("--bump") ?? "patch");
+      console.log(`version ${from} -> ${to} in .claude-plugin/plugin.json`);
+      console.log("Next: run the tests, commit, push, then `/plugin update cuppa@cuppa` in every place the plugin is installed.");
+      return 0;
+    }
     default:
-      console.error("usage: harness.mjs status | sync [--write] | lint [id] | check [id] | init <dir> --id <id> [--force]");
+      console.error("usage: harness.mjs status | sync [--write] | lint [id] | check [id] | init <dir> --id <id> [--force] | learn --topic ... | release [--bump patch|minor|major]");
       return 2;
   }
 }

@@ -31,6 +31,14 @@ A phone-remote daemon in the cuppa family: Rust (axum) serving an embedded PWA, 
 2. Add valid and invalid examples to `tests/fixtures/protocol.json` and the name to `name()`/`ALL` in `tests/protocol.rs`.
 3. Add the UI. `scripts\check.ps1` fails if the page sends something the fixture lacks.
 
+## Learnings go back to the plugin
+
+When something non-obvious is learned here (a platform quirk, a failed approach and why, a method that worked), record it in
+the `cuppa` playbook so every other project benefits. Write it as a general fact with no project names:
+`node <cuppa repo>\scripts\harness.mjs learn --topic "<topic>" --title "<fact>" --detail "<text>"`.
+Read the `playbook` skill first (`references/index.md`) before starting similar work. Releasing the change (version bump,
+commit, push, `/plugin update cuppa@cuppa`) happens in the plugin repo, only when asked.
+
 ## Gotchas
 
 - Redirecting cargo's stderr in PowerShell prints a harmless `NativeCommandError`.
