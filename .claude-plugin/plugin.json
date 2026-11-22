@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "cuppa",
-  "description": "One look and shared code for every app: the cuppa-ui kit (Tailwind v4 + Catppuccin) plus a harness that syncs, lints and checks the kit and shared code across your projects.",
-  "version": "0.3.2",
+  "description": "One look, shared code and a growing playbook for every app: the cuppa-ui kit (Tailwind v4 + Catppuccin), a harness that syncs, lints and checks the kit and shared code across your projects, and a playbook of learnings that projects write back to.",
+  "version": "0.5.0",
   "author": { "name": "Amogh" },
-  "keywords": ["cuppa-ui", "catppuccin", "tailwind", "harness", "rust", "pwa"]
+  "keywords": ["cuppa-ui", "catppuccin", "tailwind", "harness", "playbook", "rust", "pwa"]
 }
