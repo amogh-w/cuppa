@@ -1,5 +1,5 @@
 //! Process shell: console attach, message boxes, single instance, restart, small desktop helpers and the system-tray
-//! icon. Shared by AppOne and AppTwo: edit it in the cuppa plugin repo (shared/) and run
+//! icon. Shared by every project that uses it: edit it in the cuppa plugin repo (shared/) and run
 //! `harness.mjs sync --write`, never in a project copy. Each crate defines `APP_NAME` in its `lib.rs`.
 //!
 //! The release builds are GUI-subsystem programs (no console window). `attach_console` reconnects stdout/stderr when

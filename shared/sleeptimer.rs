@@ -1,4 +1,4 @@
-//! Sleep timer, shared by AppOne and AppTwo: edit it in the cuppa plugin repo (shared/) and run
+//! Sleep timer, shared by every project that uses it: edit it in the cuppa plugin repo (shared/) and run
 //! harness.mjs sync --write, never in a project copy. The phone only starts, cancels and displays it; the daemon decides when the PC sleeps.
 //!
 //! One `State` behind a mutex holds a generation counter and the current timer (at most one). Starting, replacing and

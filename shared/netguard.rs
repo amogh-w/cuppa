@@ -1,4 +1,4 @@
-//! Host and Origin checks for the phone-facing server. Shared by AppOne and AppTwo: edit it in
+//! Host and Origin checks for the phone-facing server. Shared by every project that uses it: edit it in
 //! the cuppa plugin repo (shared/) and run `harness.mjs sync --write`, never in a project copy.
 use std::net::IpAddr;
 

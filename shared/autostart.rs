@@ -1,4 +1,4 @@
-//! Start with Windows. Shared by AppOne and AppTwo: edit it in the cuppa plugin repo (shared/) and run
+//! Start with Windows. Shared by every project that uses it: edit it in the cuppa plugin repo (shared/) and run
 //! `harness.mjs sync --write`, never in a project copy. Each crate defines `APP_NAME` in its `lib.rs`.
 //!
 //! A per-user entry under `HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run`.

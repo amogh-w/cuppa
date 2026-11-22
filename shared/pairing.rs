@@ -1,4 +1,4 @@
-//! Pairing: which phones may control this PC. Shared by AppOne and AppTwo: edit it in
+//! Pairing: which phones may control this PC. Shared by every project that uses it: edit it in
 //! the cuppa plugin repo (shared/) and run `harness.mjs sync --write`, never in a project copy. Each crate
 //! defines `PAIRING_COOKIE` in its `lib.rs`.
 //!
@@ -464,7 +464,7 @@ mod tests {
 
     #[test]
     fn devices_survive_a_restart_and_only_hashes_are_stored() {
-        let path = std::env::temp_dir().join(format!("appone-devices-{}.json", std::process::id()));
+        let path = std::env::temp_dir().join(format!("pairing-devices-{}.json", std::process::id()));
         let _ = std::fs::remove_file(&path);
         let p = Pairing::new(true, Some(path.clone()));
         let key = {
