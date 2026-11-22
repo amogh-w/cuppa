@@ -47,6 +47,11 @@ Entrance helpers: add `anim` plus one of `m-pop`, `m-slide`, `m-fade`, `m-shake`
 - Error in a field: add `m-shake anim` to the field once, together with the red ring.
 - New item in a list: `anim m-pop` on the new row for the first render only.
 - Page change: `UI.go(() => showPage(id), "push" | "pop" | "fade")`. Going deeper pushes, Back pops, tabs fade.
+  A tab "fade" is not a cross-fade: the old page goes at once and the new one fades in, so buttons never ghost across.
+  If pages are hidden with `visibility: hidden`, also set `transition-duration: 0s` on everything inside a hidden page
+  (`.page:not(.on) * { transition-duration: 0s !important }`). Buttons and chips transition `all`, which includes the
+  visibility they inherit, so a leaving page's buttons would stay visible for their transition time and be captured by
+  the view transition as ghosts. Hiding with `hidden` (display none) needs no such rule.
   Work out the direction from a depth per page (`{ list: 1, details: 2 }`), not from which button was pressed, so a
   page change the server drives animates the right way too. Give the top bar and tab bar a `view-transition-name`
   so they stay still while the page moves. Updates inside a page are not page changes: apply them directly. Never
