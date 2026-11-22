@@ -1,21 +1,21 @@
 <p align="center"><img src="docs/hero.svg" alt="cuppa: one look and shared code for every app" width="100%"></p>
 
 <p align="center">
-  <img alt="version" src="https://img.shields.io/badge/version-0.3.1-b4befe?style=flat-square&labelColor=1e1e2e">
+  <img alt="version" src="https://img.shields.io/badge/version-0.5.0-b4befe?style=flat-square&labelColor=1e1e2e">
   <img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude%20Code-plugin-cba6f7?style=flat-square&labelColor=1e1e2e">
   <img alt="Tailwind v4" src="https://img.shields.io/badge/Tailwind-v4-89b4fa?style=flat-square&labelColor=1e1e2e">
   <img alt="Catppuccin" src="https://img.shields.io/badge/Catppuccin-4%20flavors-a6e3a1?style=flat-square&labelColor=1e1e2e">
   <img alt="any project" src="https://img.shields.io/badge/works%20with-any%20project-fab387?style=flat-square&labelColor=1e1e2e">
 </p>
 
-A Claude Code plugin for keeping any set of apps looking and behaving the same. It has two parts, and neither is tied to one kind of project:
+A Claude Code plugin for keeping any set of apps looking and behaving the same, and for keeping what you learn building them. It has three parts, and none is tied to one kind of project:
 
-|  | **cuppa-ui** | **harness** |
-|---|---|---|
-| **What** | An Apple-style UI kit on Tailwind v4 and Catppuccin, offline, no CDN and no webfonts | Tooling that keeps your projects in step: one copy of the kit and of any shared code, checked and synced into each |
-| **Gives you** | Buttons, rows, sheets, toasts, loaders, tab bars, an icon sprite, a theme switcher | `status`, `sync`, `lint`, `check` and `init`, driven by one `harness.json` |
-| **Use it for** | Any web app, dashboard, PWA or settings screen that should look consistent | Any group of projects that share a look or code, in any language |
-| **Skill** | `cuppa:cuppa-ui` | `cuppa:harness` |
+|  | **cuppa-ui** | **harness** | **playbook** |
+|---|---|---|---|
+| **What** | An Apple-style UI kit on Tailwind v4 and Catppuccin, offline, no CDN and no webfonts | Tooling that keeps your projects in step: one copy of the kit and of any shared code, checked and synced into each | What you have learned, grouped by topic, written back from every project so the next one starts from it |
+| **Gives you** | Buttons, rows, sheets, toasts, loaders, tab bars, an icon sprite, a theme switcher | `status`, `sync`, `lint`, `check`, `init`, `learn` and `release`, driven by one `harness.json` | Topic files for new apps, reverse engineering, security, Windows and Rust, local AI, data, web, themes and dev setup |
+| **Use it for** | Any web app, dashboard, PWA or settings screen that should look consistent | Any group of projects that share a look or code, in any language | Starting a project, reverse engineering something, or hitting a problem you may have solved before |
+| **Skill** | `cuppa:cuppa-ui` | `cuppa:harness` | `cuppa:playbook` |
 
 ## Install
 
@@ -58,6 +58,34 @@ flowchart LR
 
 Masters live here. Projects hold copies, and `harness status` reports any drift. Edit the master, run `sync --write`, never the copy.
 
+## Playbook
+
+The `playbook` skill is where learnings live. Entries are general facts about a technique or platform, never about one project, so they help any project, old or new. Claude reads the index before similar work and writes back what turns out to be non-obvious.
+
+<p align="center"><img src="docs/playbook.svg" alt="Bar chart of playbook entries per topic: 83 learnings across 10 topics, led by Windows and Rust with 14 and reverse engineering with 11" width="100%"></p>
+
+### How a project talks back to the plugin
+
+A project never edits the installed plugin, which is a snapshot. It writes into the plugin's source repo, and an update carries the change to every other install.
+
+```mermaid
+flowchart LR
+  p["Any project<br/>learns something"] -- "harness learn" --> s["Source repo<br/>playbook entry"]
+  s -- "harness release<br/>(bumps version)" --> v["Commit and push<br/>when you say so"]
+  v --> r["Git remote<br/>amogh-w/cuppa"]
+  r -- "/plugin update<br/>cuppa@cuppa" --> o["Other installs<br/>and other projects"]
+  o -. "next lesson" .-> p
+```
+
+1. In any project, Claude runs `node <source repo>\scripts\harness.mjs learn --topic "<topic>" --title "<fact>" --detail "<text>"`. The entry goes to the top of that topic file. A new topic also needs `--about`, and gets its own file and index row. It refuses duplicate titles and refuses to run from the plugin cache.
+2. `harness release` bumps `version` in `.claude-plugin/plugin.json` (`--bump minor` or `major` for bigger changes). Without a bump, Claude Code does not see a change.
+3. You run the tests, commit and push. Nothing here commits or pushes for you.
+4. In each place the plugin is installed, run `/plugin update cuppa@cuppa`. To try a change first, use `claude --plugin-dir <source repo>`.
+
+Projects made with `harness init` get this instruction in their `CLAUDE.md`. A session that cannot reach the source repo (another machine, a cloud session) gives you the entry text to add instead.
+
+The chart is generated from the topic files: `node scripts/playbook-chart.mjs`.
+
 ## Set it up for your projects
 
 1. Install the plugin (above) and clone this repo somewhere, since the commands run from it.
@@ -78,6 +106,8 @@ Only want the kit? Skip the harness: the `cuppa-ui` skill works on its own in an
 | `<h> lint [id]` | Checks a project's own UI against the cuppa-ui rules. Every finding fails. |
 | `<h> check [id]` | Runs each project's `scripts\check.ps1` (fmt, clippy, tests), then this repo's tests. |
 | `<h> init <dir> --id <id>` | Scaffolds `check.ps1`, CI, `rustfmt.toml`, `CLAUDE.md` and `README.md` for a new project. |
+| `<h> learn --topic <t> --title "<fact>" --detail "<text>"` | Adds a playbook entry (`--found`, `--use` optional; `--about` for a new topic). Source repo only. |
+| `<h> release [--bump patch\|minor\|major]` | Bumps the plugin version so `/plugin update` sees the change. |
 
 ## Shared code that ships with it
 
@@ -112,6 +142,7 @@ Only want the kit? Skip the harness: the `cuppa-ui` skill works on its own in an
 |---|---|
 | Use or extend the UI kit | `skills/cuppa-ui/SKILL.md` |
 | Sync, check or change shared code | `skills/harness/SKILL.md` |
+| Look up or record what was learned | `skills/playbook/SKILL.md` and `skills/playbook/references/index.md` |
 | Add a feature both apps need | `skills/harness/references/new-shared-module.md` |
 | Write or change a README | `skills/harness/references/readme.md` |
 | Start a new project in the family | `skills/harness/references/new-project.md` |
@@ -119,7 +150,7 @@ Only want the kit? Skip the harness: the `cuppa-ui` skill works on its own in an
 
 ## Working on it
 
-Edit in this folder, not in `~/.claude/plugins/cache`, which is a managed snapshot. After a change run `node scripts/harness.mjs sync --write`, bump `version` in `.claude-plugin/plugin.json`, then `/plugin update cuppa@cuppa`.
+Edit in this folder, not in `~/.claude/plugins/cache`, which is a managed snapshot. After a change run `node scripts/harness.mjs sync --write`, then `node scripts/harness.mjs release` to bump `version`, commit and push, then `/plugin update cuppa@cuppa`.
 
 ```
 node --test "tests/*.test.mjs" "shared/*.test.mjs"
