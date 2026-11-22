@@ -1,6 +1,6 @@
 # README convention
 
-Every project in the family has a `README.md` with the same sections in the same order, so a reader who knows one knows the other. `templates/README.md` is the starting point (`harness.mjs init` copies it). `CLAUDE.md` is for contributors and the assistant; the README is for people who want to use or understand the app. Do not duplicate between them: the README says what and why, `CLAUDE.md` says how to change it.
+Every project that uses the harness has a `README.md` with the same sections in the same order, so a reader who knows one knows the other. `templates/README.md` is the starting point (`harness.mjs init` copies it). `CLAUDE.md` is for contributors and the assistant; the README is for people who want to use or understand the app. Do not duplicate between them: the README says what and why, `CLAUDE.md` says how to change it.
 
 ## Sections, in this order
 
@@ -21,7 +21,7 @@ Every project in the family has a `README.md` with the same sections in the same
 | 12 | `## Roadmap` | yes | `Next`, `Planned`, `Not planned`. Checkboxes. |
 | 13 | `## Third-party` | yes | Licenses of what is bundled. |
 
-App-specific extras (AppOne's "Input on UAC prompts and the lock screen") go between Protocol and Security. Add a section for them; do not fold them into the ones above.
+App-specific extras (for example "Input on UAC prompts and the lock screen") go between Protocol and Security. Add a section for them; do not fold them into the ones above.
 
 ## Shared text
 

@@ -1,11 +1,11 @@
-# Architecture of the family
+# Architecture
 
 Both projects are Windows daemons that serve a phone web app (PWA) and talk to it over one WebSocket.
 
 ```
 phone (PWA)  --- HTTP + WebSocket, LAN, paired cookie --->  daemon (Rust, axum)
-                                                              |-- AppOne: injects mouse/keyboard/media on this PC
-                                                              |-- AppTwo: relays to the the player app webmod over /bridge
+                                                              |-- an app that injects input on this PC
+                                                              |-- an app that relays to another program over a loopback bridge
 ```
 
 ## What is shared, and where it comes from
@@ -31,11 +31,11 @@ One offer carries three ways in: the 6-digit code a person types on the phone's 
 
 ## One look, one behavior
 
-Both apps load the same `theme.js`, so flavor, accent (default lavender) and corner radius are chosen the same way, stored under `ui-flavor`, `ui-accent`, `ui-radius`, and survive in the same controls (`data-flavor`, `data-accent`, `data-radius`). App data keys use the app prefix (`or_`, `kai_`). What each app adds on top (touchpad, keyboard, media bar, the player app screens) uses kit tokens only; a widget needed by both moves into the kit.
+Every app loads the same `theme.js`, so flavor, accent (default lavender) and corner radius are chosen the same way, stored under `ui-flavor`, `ui-accent`, `ui-radius`, and survive in the same controls (`data-flavor`, `data-accent`, `data-radius`). App data keys use the app prefix (for example `app_`). What each app adds on top uses kit tokens only; a widget needed by more than one app moves into the kit.
 
 ## What is deliberately not shared
 
-- The protocol enums and their validation (`Msg` in AppOne, `Cmd` in AppTwo). They differ in shape and rules; each has a contract fixture instead (`tests/fixtures/protocol.json`) checked by a Rust test and a Node test against the phone page.
+- The protocol enums and their validation (for example a `Msg` or `Cmd` enum). They differ in shape and rules; each has a contract fixture instead (`tests/fixtures/protocol.json`) checked by a Rust test and a Node test against the phone page.
 - Error handling style, settings storage and CLI flags.
 - HTTPS: not used; the apps run on the user's LAN.
 

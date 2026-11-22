@@ -1,20 +1,20 @@
 # {{name}}
 
-A phone-remote daemon in the cuppa family: Rust (axum) serving an embedded PWA, paired phones, shared code from the
-`cuppa` plugin. Fill in what this project controls and how it is laid out.
+A Rust (axum) daemon serving an embedded PWA to paired phones, using shared code and the UI kit from the `cuppa` plugin.
+Fill in what this project does and how it is laid out.
 
 ## Commands
 
 - Check everything (same as CI): `.\scripts\check.ps1`.
 - Keep the shared code and the cuppa-ui kit in step with the masters:
-  `node <cuppa repo>\scripts\harness.mjs status` (add `sync --write` to repair drift).
+  `node {{cuppa}}\scripts\harness.mjs status` (add `sync --write` to repair drift).
 - Use PowerShell with `$env:USERPROFILE\.cargo\bin` on PATH. Rust formatting is `rustfmt.toml` (width 120).
 
 ## Shared with the other projects (do not edit here)
 
 - `src/pairing.rs`, `src/pairroutes.rs`, `src/admin.rs`, `src/shell.rs`, `src/autostart.rs`, `src/netguard.rs`, `src/applog.rs`, the
   phone-side `remote-client.js`, `pair-client.js`, the dashboard `admin.html` / `admin.js` and the kit in the `ui` folder are
-  copies of masters in `<cuppa repo>`. Change the master, then run `harness.mjs sync --write`.
+  copies of masters in `{{cuppa}}`. Change the master, then run `harness.mjs sync --write`.
 - Set `PAIRING_COOKIE` and `APP_NAME` in `src/lib.rs`. Phones are managed in the dashboard (tray > Open dashboard): add with a
   typed code, QR or link, rename, remove, pause pairing.
 
@@ -35,7 +35,7 @@ A phone-remote daemon in the cuppa family: Rust (axum) serving an embedded PWA, 
 
 When something non-obvious is learned here (a platform quirk, a failed approach and why, a method that worked), record it in
 the `cuppa` playbook so every other project benefits. Write it as a general fact with no project names:
-`node <cuppa repo>\scripts\harness.mjs learn --topic "<topic>" --title "<fact>" --detail "<text>"`.
+`node {{cuppa}}\scripts\harness.mjs learn --topic "<topic>" --title "<fact>" --detail "<text>"`.
 Read the `playbook` skill first (`references/index.md`) before starting similar work. Releasing the change (version bump,
 commit, push, `/plugin update cuppa@cuppa`) happens in the plugin repo, only when asked.
 
@@ -43,4 +43,4 @@ commit, push, `/plugin update cuppa@cuppa`) happens in the plugin repo, only whe
 
 - Redirecting cargo's stderr in PowerShell prints a harmless `NativeCommandError`.
 - Commit only when asked.
-- `README.md` follows `<cuppa repo>\skills\harness\references\readme.md`: same sections in the same order, and the Tray and dashboard, Pairing and Sleep timer sections use the shared wording. Update it in the same change as the behavior.
+- `README.md` follows `{{cuppa}}\skills\harness\references\readme.md`: same sections in the same order, and the Tray and dashboard, Pairing and Sleep timer sections use the shared wording. Update it in the same change as the behavior.

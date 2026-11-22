@@ -1,15 +1,15 @@
 ---
 name: harness
-description: The harness for the user's phone-remote projects (AppOne and AppTwo, Rust + axum + PWA with the cuppa-ui kit). Use when syncing the shared code or the cuppa-ui kit between projects, running the projects' quality checks, changing code in shared/ (pairing, netguard, applog, sleeptimer, remote-client.js), adding a new shared module, adding a protocol message, or bringing a new project into the family. Triggers on "harness", "sync the kit", "shared code", "check both projects", "new remote project".
+description: The harness that keeps projects in step (the cuppa-ui kit and shared Rust and JS code copied into each project, with drift, lint and quality checks). Use when syncing the shared code or the cuppa-ui kit between projects, running the projects' quality checks, changing code in shared/ (pairing, netguard, applog, sleeptimer, remote-client.js), adding a new shared module, adding a protocol message, or bringing a new project into the harness. Triggers on "harness", "sync the kit", "shared code", "check the projects", "new project".
 ---
 
 # cuppa harness
 
-Two projects share a UI kit and some code. The `cuppa` plugin holds the masters and the tooling that keeps every project in step. This skill tells you how to work with it.
+Several projects share a UI kit and some code. The `cuppa` plugin holds the masters and the tooling that keeps every project in step. This skill tells you how to work with it.
 
 ## The rule
 
-**Masters live in the plugin's source repo (`<cuppa repo>`), never in a project and never in the plugin cache.** Projects hold copies. If you find yourself editing `src/pairing.rs`, `src/netguard.rs`, `src/applog.rs`, `remote-client.js` or a file in a project's kit folder, stop and edit the master instead, then sync.
+**Masters live in the plugin's source repo (the git checkout of this plugin, written `<cuppa repo>` below), never in a project and never in the plugin cache.** Set the environment variable `CUPPA_HOME` to that folder once so every session can find it. Projects hold copies. If you find yourself editing `src/pairing.rs`, `src/netguard.rs`, `src/applog.rs`, `remote-client.js` or a file in a project's kit folder, stop and edit the master instead, then sync.
 
 Masters:
 - cuppa-ui kit: `skills/cuppa-ui/assets` (see the `cuppa-ui` skill).
@@ -17,7 +17,7 @@ Masters:
 
 ## Commands
 
-Run from anywhere; the script finds the masters relative to itself. `<h>` is `node <cuppa repo>\scripts\harness.mjs`.
+Run from anywhere; the script finds the masters relative to itself. `<h>` is `node "$env:CUPPA_HOME\scripts\harness.mjs"` (that is, `<cuppa repo>\scripts\harness.mjs`).
 
 | Command | Does |
 |---|---|
@@ -26,6 +26,8 @@ Run from anywhere; the script finds the masters relative to itself. `<h>` is `no
 | `<h> lint [id]` | Checks each project's own UI sources against the cuppa-ui rules (tokens, motion scale, radii, type scale, icons, `innerHTML`, one theme, storage keys). Every finding fails. Also a step of each project's `check.ps1`. |
 | `<h> check [id]` | Runs each project's `scripts\check.ps1` (fmt, clippy, tests, page-vs-server contract), then the plugin's own tests. |
 | `<h> init <dir> --id <id>` | Scaffolds `scripts\check.ps1`, CI, `rustfmt.toml` and a `CLAUDE.md` for a new project. |
+| `<h> learn --topic ... --title ... --detail ...` | Adds a playbook entry (see the `playbook` skill). |
+| `<h> release [--bump minor]` | Bumps the plugin version so `/plugin update` sees the change. |
 
 ## Workflows
 
@@ -42,7 +44,7 @@ after every edit. Rebuild CSS only after a kit or markup change, and restart a r
 
 **Add a protocol message:** follow the "Adding a protocol message" section of the project's `CLAUDE.md`. The contract fixture, the Rust test's exhaustive `match` and the page scan fail until all three agree.
 
-**Add a shared module** (a feature both apps need, like the sleep timer): `references/new-shared-module.md`.
+**Add a shared module** (a feature more than one app needs, like the sleep timer): `references/new-shared-module.md`.
 
 **Write or change a README:** `references/readme.md` (section order, the three texts shared by every project, style).
 
@@ -50,7 +52,7 @@ after every edit. Rebuild CSS only after a kit or markup change, and restart a r
 
 ## After editing the plugin
 
-The installed copy under `~/.claude/plugins/cache` is a snapshot. After changing the plugin, bump `version` in `.claude-plugin/plugin.json` and run `/plugin update cuppa` so Claude Code sees the change. The tooling itself always works from the source repo path above.
+The installed copy under `~/.claude/plugins/cache` is a snapshot. After changing the plugin, bump `version` in `.claude-plugin/plugin.json` and run `/plugin update cuppa` so Claude Code sees the change. The tooling itself always works from the source repo (`CUPPA_HOME`).
 
 ## More
 

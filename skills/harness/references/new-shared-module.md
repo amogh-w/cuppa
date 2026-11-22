@@ -1,10 +1,10 @@
 # Adding a shared module
 
-Use this when a feature exists (or is about to exist) in both AppOne and AppTwo: a Rust module, a phone-side script or a page snippet. The sleep timer (`shared/sleeptimer.rs`) is the worked example.
+Use this when a feature exists (or is about to exist) in more than one project: a Rust module, a phone-side script or a page snippet. The sleep timer (`shared/sleeptimer.rs`) is the worked example.
 
 ## 1. Decide if it belongs in `shared/`
 
-Share it when the behavior must be the same in both apps and only the surroundings differ. Keep it in the project when the behavior is tied to one app's protocol or platform code (AppOne's input injection, Kai's mpv bridge). If the two copies already differ, first decide which behavior is right: sharing makes them identical, so a quirk in one becomes a quirk in both.
+Share it when the behavior must be the same in both apps and only the surroundings differ. Keep it in the project when the behavior is tied to one app's protocol or platform code (for example input injection or a bridge to another program). If the two copies already differ, first decide which behavior is right: sharing makes them identical, so a quirk in one becomes a quirk in both.
 
 ## 2. Shape it as a module with a small trait
 
@@ -14,7 +14,7 @@ The shared file must not name anything from a project (no `crate::relay`, no `In
 - What the app does: `fn suspend(&self)`.
 - How the app talks: defaults for the optional ones, so a simple app implements two methods (`notify` does nothing, `key()` is `"t"`).
 
-Keep the wire format out of the module where the apps differ. Here the reply carries no type tag of its own; `Host::key()` names the field (`t` in AppOne, `k` in AppTwo) and the module sets `{key: "sleep"}`.
+Keep the wire format out of the module where the apps differ. Here the reply carries no type tag of its own; `Host::key()` names the field (for example `t` in one app and `k` in another) and the module sets `{key: "sleep"}`.
 
 Put the unit tests in the same file, against a mock of the trait. They run in each project, so a bad change shows up in both.
 
@@ -40,9 +40,9 @@ node <cuppa repo>\scripts\harness.mjs status
 ## 5. Wire it into each project
 
 1. `src/lib.rs`: add `pub mod <name>;`.
-2. Implement the trait on something the app already owns, in the app's own file (`relay.rs` in AppTwo, `command.rs` in AppOne). Keep this adapter thin: it translates, it does not decide.
+2. Implement the trait on something the app already owns, in the app's own file (for example `relay.rs` or `command.rs`). Keep this adapter thin: it translates, it does not decide.
 3. Replace the old inline code. Delete what the module now owns, including its tests and constants.
-4. If clients need the result pushed to every phone, send it through the app's broadcast channel (AppTwo: `to_phones`; AppOne: `Dispatcher::subscribe`, which each connection listens to).
+4. If clients need the result pushed to every phone, send it through the app's broadcast channel (for example a broadcast channel that each connection listens to).
 5. Match the UI: the two apps have different markup, but the same choices (presets, labels, error messages) and the same message names. Add the message to `tests/fixtures/protocol.json` and `tests/protocol.rs` in each project (see "Adding a protocol message" in each `CLAUDE.md`).
 
 ## 6. Check and record

@@ -26,7 +26,7 @@ When a task ends, when something non-obvious was learned mid-task, or when the u
 3. Add it with the harness, from any project:
 
    ```
-   node <source repo>\scripts\harness.mjs learn --topic "<topic>" --title "<fact>" --detail "<text>" --found "<how>" --use "<when>"
+   node <cuppa repo>\scripts\harness.mjs learn --topic "<topic>" --title "<fact>" --detail "<text>" --found "<how>" --use "<when>"
    ```
 
    A new topic also needs `--about "<one line for the index>"`. The command refuses duplicates and refuses to run from the plugin cache.
@@ -38,10 +38,10 @@ When a task ends, when something non-obvious was learned mid-task, or when the u
 
 A project's Claude session reads the plugin from the installed copy (`~/.claude/plugins/cache`), which is a snapshot. The source repo is the only place to write. The loop is:
 
-1. **Write** in the source repo with `learn` (above). Find the source repo's path in the `harness` skill; the harness script must be the one inside that git checkout.
-2. **Release:** `node <source repo>\scripts\harness.mjs release` bumps the version in `.claude-plugin/plugin.json` (`--bump minor` or `major` for bigger changes). Run the tests (`node --test "tests/*.test.mjs" "shared/*.test.mjs"`), then commit. Commit and push only when the user asks.
+1. **Write** in the source repo with `learn` (above). `<cuppa repo>` is the git checkout of this plugin; set the environment variable `CUPPA_HOME` to it once. The harness script must be the one inside that checkout.
+2. **Release:** `node <cuppa repo>\scripts\harness.mjs release` bumps the version in `.claude-plugin/plugin.json` (`--bump minor` or `major` for bigger changes). Run the tests (`node --test "tests/*.test.mjs" "shared/*.test.mjs"`), then commit. Commit and push only when the user asks.
 3. **Publish:** push to the plugin's git remote. That is what makes it available to other machines and other people who installed it from the marketplace.
-4. **Pull:** run `/plugin update cuppa@cuppa` in each place the plugin is installed. Without the version bump Claude Code does not see a change. Until then a project keeps reading the old snapshot; to test an unreleased change use `claude --plugin-dir <source repo>`.
+4. **Pull:** run `/plugin update cuppa@cuppa` in each place the plugin is installed. Without the version bump Claude Code does not see a change. Until then a project keeps reading the old snapshot; to test an unreleased change use `claude --plugin-dir <cuppa repo>`.
 
 If the project that made the discovery is running in a session without access to the source repo (another machine, a cloud session), write the entry text in the reply and ask the user to add it, rather than editing the cache.
 

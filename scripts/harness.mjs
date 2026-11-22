@@ -154,7 +154,8 @@ export function check(projects, only, root = PLUGIN_ROOT) {
 /** Copy templates/ into a new project, filling {{id}} and {{name}}. Never overwrites without `force`. */
 export function init(dir, id, { force = false, root = PLUGIN_ROOT } = {}) {
   const made = [];
-  const fill = (s) => s.replaceAll("{{id}}", id).replaceAll("{{name}}", id);
+  // {{cuppa}} is the plugin's source repo, so a scaffolded CLAUDE.md points at the real masters.
+  const fill = (s) => s.replaceAll("{{id}}", id).replaceAll("{{name}}", id).replaceAll("{{cuppa}}", root);
   const put = (rel, text) => {
     const dst = join(dir, rel);
     if (existsSync(dst) && !force) return made.push(`skip   ${rel} (exists, use --force)`);

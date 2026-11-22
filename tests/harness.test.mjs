@@ -120,3 +120,9 @@ test("a region is a shared snippet kept between marker comments in a project's o
   assert.ok(readFileSync(page, "utf8").includes("<p>master</p>\r\n<!-- cuppa:snip:end -->"));
   assert.equal(state(), "same");
 });
+
+test("init fills {{cuppa}} with the plugin's own folder", () => {
+  put(join(root, "templates", "CLAUDE.md"), "masters in {{cuppa}}\n");
+  init(join(dir, "new"), "n", { root });
+  assert.equal(readFileSync(join(dir, "new", "CLAUDE.md"), "utf8"), `masters in ${root}\n`);
+});
