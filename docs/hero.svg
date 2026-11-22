@@ -31,10 +31,10 @@
   <!-- wordmark block, vertically centred (cap top 84, pills end 277) -->
   <text x="362" y="159" font-size="104" font-weight="800" fill="#cdd6f4" letter-spacing="-2">cuppa</text>
   <text x="366" y="205" font-size="22" fill="#a6adc8">One look, shared code and a playbook.</text>
-  <g font-size="19" font-weight="600">
-    <rect x="366" y="235" width="158" height="42" rx="21" fill="#313244"/><circle cx="390" cy="256" r="6" fill="#b4befe"/><text x="406" y="262" fill="#cdd6f4">cuppa-ui kit</text>
-    <rect x="536" y="235" width="132" height="42" rx="21" fill="#313244"/><circle cx="560" cy="256" r="6" fill="#cba6f7"/><text x="576" y="262" fill="#cdd6f4">harness</text>
-    <rect x="680" y="235" width="130" height="42" rx="21" fill="#313244"/><circle cx="704" cy="256" r="6" fill="#89b4fa"/><text x="720" y="262" fill="#cdd6f4">playbook</text>
+  <g font-size="17" font-weight="600">
+    <rect x="366" y="235" width="156" height="42" rx="21" fill="#313244"/><circle cx="391" cy="256" r="5" fill="#b4befe"/><text x="405" y="262" fill="#cdd6f4">cuppa-ui kit</text>
+    <rect x="534" y="235" width="122" height="42" rx="21" fill="#313244"/><circle cx="559" cy="256" r="5" fill="#cba6f7"/><text x="573" y="262" fill="#cdd6f4">harness</text>
+    <rect x="668" y="235" width="135" height="42" rx="21" fill="#313244"/><circle cx="693" cy="256" r="5" fill="#89b4fa"/><text x="707" y="262" fill="#cdd6f4">playbook</text>
   </g>
 
   <!-- devices: window (Mocha) and phone (Latte), scaled to 0.9 so the right margin matches the left -->
