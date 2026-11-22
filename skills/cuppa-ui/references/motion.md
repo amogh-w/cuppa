@@ -7,7 +7,7 @@ Motion in this kit is quick, soft and spring-like. It confirms an action or show
 This page is the only authority for motion. Project docs link here and never restate the numbers. `harness.mjs lint` enforces them in every project.
 
 - Animate only `transform` and `opacity`. Never animate width, height, top, left, blur, filter or box-shadow. For a bar that grows, scale a full-width element (`transform: scaleX()` with `transform-origin: left`); for a ring that appears, fade an outline or a pseudo-element.
-- One easing curve for movement: `cubic-bezier(.32,.72,0,1)` (iOS spring-out). Utility: `ease-ios`. Token: `var(--ease)`. Do not write another `cubic-bezier(...)`, `ease-in` or `ease-out`. Progress that follows real time may use `linear`.
+- One easing curve for movement: `cubic-bezier(.32,.72,0,1)` (spring-out). Utility: `ease-spring`. Token: `var(--ease)`. Do not write another `cubic-bezier(...)`, `ease-in` or `ease-out`. Progress that follows real time may use `linear`.
 - Three durations, nothing else: 150ms for taps and color changes; 200ms for the opacity half of a combined fade; 260-500ms for movement (sheets, modals, lists, toasts, page changes). A looping animation (`infinite`) sets its own period.
 - Press feedback: scale to .97 on `:active` (built into `btn`, `chip`, `card-tap`).
 - These rules bind project code. A few kit internals measure a position at runtime and move it with `left`/`width` (`.seg .thumb`); do not copy that pattern.
@@ -22,7 +22,7 @@ This page is the only authority for motion. Project docs link here and never res
 | press scale | `btn`, `card-tap` |
 | switch knob slide and stretch | `switch` |
 | segmented thumb slide | `seg` (`ui.js` positions it) |
-| modal scale-in, alert pop, sheet slide-up, backdrop fade | `modal`, `alert-ios`, `sheet` (use `@starting-style`, no JS) |
+| modal scale-in, alert pop, sheet slide-up, backdrop fade | `modal`, `alert-center`, `sheet` (use `@starting-style`, no JS) |
 | menu pop | `menu` |
 | toast drop-in | `UI.toast()` |
 | accordion chevron rotate | `details.acc` |

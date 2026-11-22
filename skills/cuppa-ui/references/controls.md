@@ -104,7 +104,7 @@ Gallery: green and accent switches, checkbox, radio.
 <label class="flex items-center gap-2"><input class="radio" type="radio" name="g" checked>Option 1</label>
 ```
 
-Use the green switch for system-like on/off settings (the iOS convention) and `switch-accent` for app-feature toggles that should carry the brand color. The knob is white in every flavor.
+Use the green switch for system-like on/off settings (the platform convention) and `switch-accent` for app-feature toggles that should carry the brand color. The knob is white in every flavor.
 
 ## Slider and stepper
 

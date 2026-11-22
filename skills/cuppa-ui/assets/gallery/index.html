@@ -20,7 +20,7 @@
       <div><div class="t-foot mb-2 text-subtext0">Flavor</div><div class="flex flex-wrap gap-2">
         <button class="chip" data-flavor="auto">Auto</button><button class="chip" data-flavor="latte">Latte</button><button class="chip" data-flavor="frappe">Frappé</button><button class="chip" data-flavor="macchiato">Macchiato</button><button class="chip" data-flavor="mocha">Mocha</button></div></div>
       <div><div class="t-foot mb-2 text-subtext0">Corner radius</div><div class="flex gap-2">
-        <button class="chip" data-radius="tight">Tight</button><button class="chip" data-radius="apple">Apple</button><button class="chip" data-radius="soft">Soft</button></div></div>
+        <button class="chip" data-radius="tight">Tight</button><button class="chip" data-radius="regular">Regular</button><button class="chip" data-radius="soft">Soft</button></div></div>
       <div><div class="t-foot mb-2 text-subtext0">Accent</div><div id="swatches" class="grid w-max grid-cols-6 gap-3"></div></div>
     </div>
   </div>
@@ -38,7 +38,7 @@
       <div class="t-large">Large title</div><div class="t-title1">Title 1 · 28 bold</div><div class="t-title2">Title 2 · 22 semibold</div><div class="t-title3">Title 3 · 20 semibold</div>
       <div class="t-headline">Headline · 17 semibold</div><div class="t-body">Body · 17 regular. The quick brown fox jumps over the lazy dog.</div>
       <div class="t-sub text-subtext1">Subhead · 15 secondary text</div><div class="t-foot text-subtext0">Footnote · 13</div><div class="t-cap text-overlay1">Caption · 12</div>
-      <div class="t-cap pt-2 text-overlay1">System font stack (SF Pro on Apple devices, Segoe UI on Windows). Nothing downloaded.</div>
+      <div class="t-cap pt-2 text-overlay1">System font stack (the platform font, Segoe UI on Windows). Nothing downloaded.</div>
     </div>
     <div class="card">
       <div class="t-foot mb-3 text-subtext0">Surface layers (page → card → control → raised)</div>
@@ -98,7 +98,7 @@
 <section id="inputs" data-title="Inputs">
   <h2 class="t-title1">Inputs</h2>
   <div class="mt-5 grid gap-4 md:grid-cols-2">
-    <div class="variant" data-name="Filled (iOS)">
+    <div class="variant" data-name="Filled">
       <div class="space-y-3"><input class="field" placeholder="Email"><input class="field" type="password" placeholder="Password">
         <div class="relative"><i data-i="search" class="pointer-events-none absolute top-3 left-3 size-5 text-overlay1"></i><input class="field rounded-full pl-10" placeholder="Search"></div>
         <textarea class="field" placeholder="Message"></textarea></div></div>
@@ -113,7 +113,7 @@
     <div class="variant" data-name="Validation states">
       <div class="space-y-3">
         <div><input class="field ring-2 ring-red/70" value="not-an-email"><div class="t-foot mt-1.5 flex items-center gap-1.5 text-red"><i data-i="circle-x" class="size-4"></i>Enter a valid email</div></div>
-        <div><input class="field ring-2 ring-green/70" value="amogh@mail.com"><div class="t-foot mt-1.5 flex items-center gap-1.5 text-green"><i data-i="circle-check" class="size-4"></i>Looks good</div></div>
+        <div><input class="field ring-2 ring-green/70" value="alex@mail.com"><div class="t-foot mt-1.5 flex items-center gap-1.5 text-green"><i data-i="circle-check" class="size-4"></i>Looks good</div></div>
         <input class="field opacity-50" value="Disabled" disabled></div></div>
 
     <div class="variant" data-name="Switch (green and accent) + checkbox + radio">
@@ -167,8 +167,8 @@
           <div class="row text-red"><div class="row-tile bg-red"><i data-i="trash-2" class="size-4"></i></div><span class="flex-1">Reset all settings</span></div></div></div></div>
     <div class="variant md:col-span-2" data-name="Plain divided list (media rows)">
       <div class="group-list">
-        <div class="row row-plain"><div class="avatar from-mauve to-blue">AW</div><div class="min-w-0 flex-1"><div class="t-headline">Amogh W.</div><div class="t-sub truncate text-subtext0">Sounds good, see you then!</div></div><span class="t-foot text-subtext0">9:41</span></div>
-        <div class="row row-plain"><div class="avatar from-peach to-red">KA</div><div class="min-w-0 flex-1"><div class="t-headline">AppTwo</div><div class="t-sub truncate text-subtext0">Connected to the player app</div></div><span class="count">2</span></div>
+        <div class="row row-plain"><div class="avatar from-mauve to-blue">AW</div><div class="min-w-0 flex-1"><div class="t-headline">Alex W.</div><div class="t-sub truncate text-subtext0">Sounds good, see you then!</div></div><span class="t-foot text-subtext0">9:41</span></div>
+        <div class="row row-plain"><div class="avatar from-peach to-red">RM</div><div class="min-w-0 flex-1"><div class="t-headline">Remote</div><div class="t-sub truncate text-subtext0">Connected to the PC</div></div><span class="count">2</span></div>
         <div class="row row-plain"><div class="avatar from-teal to-green">CT</div><div class="min-w-0 flex-1"><div class="t-headline">Catppuccin</div><div class="t-sub truncate text-subtext0">New palette release</div></div><span class="t-foot text-subtext0">Mon</span></div></div></div>
   </div>
 </section>
@@ -199,7 +199,7 @@
   <h2 class="t-title1">Overlays</h2>
   <p class="t-sub mt-1 text-subtext0">All real: tap to open. Native &lt;dialog&gt; and popover, zero libraries.</p>
   <div class="mt-5 grid gap-4 md:grid-cols-2">
-    <div class="variant" data-name="Alert (iOS, centered buttons)"><button class="btn btn-gray" data-open="d-alert">Open alert</button></div>
+    <div class="variant" data-name="Alert (centered buttons)"><button class="btn btn-gray" data-open="d-alert">Open alert</button></div>
     <div class="variant" data-name="Form modal (centered card)"><button class="btn btn-gray" data-open="d-modal">Open modal</button></div>
     <div class="variant" data-name="Bottom sheet (spring, grabber)"><button class="btn btn-gray" data-open="d-sheet">Open sheet</button></div>
     <div class="variant" data-name="Action sheet"><button class="btn btn-gray" data-open="d-action">Open action sheet</button></div>
@@ -232,9 +232,9 @@
         <div class="bar"><i style="--v:.45"></i></div><div class="bar bar-thick"><i style="--v:.72"></i></div><div class="bar bar-indet"><i></i></div>
         <div class="flex items-center gap-4"><svg viewBox="0 0 36 36" class="size-14 -rotate-90"><circle cx="18" cy="18" r="15.5" fill="none" stroke-width="3.5" class="stroke-surface1"/><circle cx="18" cy="18" r="15.5" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="97.4" stroke-dashoffset="29" class="stroke-accent"/></svg>
           <div class="flex flex-1 gap-1.5"><i class="h-1.5 flex-1 rounded-full bg-accent"></i><i class="h-1.5 flex-1 rounded-full bg-accent"></i><i class="h-1.5 flex-1 rounded-full bg-surface1"></i><i class="h-1.5 flex-1 rounded-full bg-surface1"></i></div></div></div></div>
-    <div class="variant" data-name="Spinners: ring / iOS spokes / dots">
+    <div class="variant" data-name="Spinners: ring / spokes / dots">
       <div class="flex items-center gap-8"><div class="spin-ring"></div>
-        <div class="spin-ios text-subtext0"><i style="--n:1"></i><i style="--n:2"></i><i style="--n:3"></i><i style="--n:4"></i><i style="--n:5"></i><i style="--n:6"></i><i style="--n:7"></i><i style="--n:8"></i><i style="--n:9"></i><i style="--n:10"></i><i style="--n:11"></i><i style="--n:12"></i></div>
+        <div class="spin-spokes text-subtext0"><i style="--n:1"></i><i style="--n:2"></i><i style="--n:3"></i><i style="--n:4"></i><i style="--n:5"></i><i style="--n:6"></i><i style="--n:7"></i><i style="--n:8"></i><i style="--n:9"></i><i style="--n:10"></i><i style="--n:11"></i><i style="--n:12"></i></div>
         <div class="spin-dots"><i></i><i></i><i></i></div></div></div>
     <div class="variant" data-name="Skeleton placeholders">
       <div class="flex gap-3"><div class="skel size-12 shrink-0 !rounded-full"></div><div class="flex-1 space-y-2.5 pt-1"><div class="skel h-3.5 w-2/3"></div><div class="skel h-3 w-full"></div><div class="skel h-3 w-4/5"></div></div></div>
@@ -259,7 +259,7 @@
         <details class="acc"><summary>Another question<i data-i="chevron-down" class="size-5 text-overlay1"></i></summary><div class="t-sub px-4 pb-4 text-subtext1">More detail here.</div></details></div></div>
     <div class="variant" data-name="Avatars, stack, status, keys">
       <div class="space-y-4"><div class="flex items-center gap-4">
-        <div class="avatar from-mauve to-blue">AW</div><div class="relative"><div class="avatar from-peach to-red">KA</div><i class="absolute right-0 bottom-0 size-3 rounded-full bg-green ring-2 ring-base"></i></div>
+        <div class="avatar from-mauve to-blue">AW</div><div class="relative"><div class="avatar from-peach to-red">RM</div><i class="absolute right-0 bottom-0 size-3 rounded-full bg-green ring-2 ring-base"></i></div>
         <div class="flex -space-x-3"><div class="avatar from-teal to-green ring-2 ring-base">A</div><div class="avatar from-pink to-mauve ring-2 ring-base">B</div><div class="avatar from-yellow to-peach ring-2 ring-base">C</div><div class="avatar bg-surface1 !bg-none text-text ring-2 ring-base">+4</div></div></div>
         <div class="t-sub text-subtext1">Press <span class="kbd">Ctrl</span> + <span class="kbd">K</span> to search</div></div></div>
   </div>
@@ -268,7 +268,7 @@
 <!-- ================= MOTION ================= -->
 <section id="motion" data-title="Motion">
   <h2 class="t-title1">Motion</h2>
-  <p class="t-sub mt-1 text-subtext0">One easing curve (iOS-style spring-out), two durations: 140ms for taps, 260-500ms for movement. Only transform and opacity animate. Respects reduced-motion.</p>
+  <p class="t-sub mt-1 text-subtext0">One easing curve (spring-out), two durations: 140ms for taps, 260-500ms for movement. Only transform and opacity animate. Respects reduced-motion.</p>
   <div class="mt-5 grid gap-4 md:grid-cols-2">
     <div class="variant" data-name="Press feedback (scale .97)">
       <div class="flex items-center gap-3"><button class="btn btn-filled">Press me</button><div class="card card-raised card-tap !p-3 t-sub">Press me too</div></div></div>
@@ -283,7 +283,7 @@
 </main>
 
 <!-- ================= Dialogs / popovers / toasts (live) ================= -->
-<dialog id="d-alert" class="alert-ios"><div class="p-5 text-center"><div class="t-headline">Delete this item?</div><div class="t-foot mt-1 text-subtext1">This action can't be undone.</div></div>
+<dialog id="d-alert" class="alert-center"><div class="p-5 text-center"><div class="t-headline">Delete this item?</div><div class="t-foot mt-1 text-subtext1">This action can't be undone.</div></div>
   <div class="grid grid-cols-2 border-t border-surface1/60"><button class="h-11 border-r border-surface1/60 text-[17px] text-accent" data-close>Cancel</button><button class="h-11 text-[17px] font-semibold text-red" data-close>Delete</button></div></dialog>
 <dialog id="d-modal" class="modal"><div class="p-5"><div class="flex items-center justify-between"><div class="t-title3">New collection</div><button class="btn btn-icon btn-gray btn-sm" data-close aria-label="Close"><i data-i="x" class="size-4"></i></button></div>
   <div class="mt-4 space-y-3"><input class="field" placeholder="Name"><textarea class="field" placeholder="Description"></textarea><label class="flex items-center justify-between">Public<span class="switch"><input type="checkbox"></span></label></div>

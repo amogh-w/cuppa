@@ -36,7 +36,7 @@ On a solid accent or semantic fill use `text-crust`, never `text-text`. Do not u
 
 ## Flavors, accent, radius (runtime)
 
-`theme.js` keeps three values in `localStorage`: `ui-flavor` (auto, latte, frappe, macchiato, mocha), `ui-accent`, `ui-radius` (tight 0.55, apple 1, soft 1.5). Auto follows the OS (Latte in light, Mocha in dark). The switcher UI is the `#themePanel` block in `assets/gallery/index.html`; copy it into any app that needs a theme picker. Apps that do not need a picker still load `theme.js` so Auto works.
+`theme.js` keeps three values in `localStorage`: `ui-flavor` (auto, latte, frappe, macchiato, mocha), `ui-accent`, `ui-radius` (tight 0.55, regular 1, soft 1.5). Auto follows the OS (Latte in light, Mocha in dark). The switcher UI is the `#themePanel` block in `assets/gallery/index.html`; copy it into any app that needs a theme picker. Apps that do not need a picker still load `theme.js` so Auto works.
 
 ## Radius
 

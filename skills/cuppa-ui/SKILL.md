@@ -1,11 +1,11 @@
 ---
 name: cuppa-ui
-description: "Consistent, modern Apple-style UI kit built on Tailwind v4 and the Catppuccin palette (Latte, Frappe, Macchiato, Mocha) with a runtime flavor, accent and radius switcher. Use when building or restyling any web app, page, dashboard, remote or settings screen, when the user wants their apps to look consistent, or mentions Apple/iOS look, Catppuccin theming, buttons, cards, modals, sheets, toasts, loaders, tab bars or icon sets. Offline-first, so no CDN, no webfonts, no UI framework."
+description: "Consistent, modern, native-feeling UI kit built on Tailwind v4 and the Catppuccin palette (Latte, Frappe, Macchiato, Mocha) with a runtime flavor, accent and radius switcher. Use when building or restyling any web app, page, dashboard, remote or settings screen, when the user wants their apps to look consistent, or mentions a native-app look, Catppuccin theming, buttons, cards, modals, sheets, toasts, loaders, tab bars or icon sets. Offline-first, so no CDN, no webfonts, no UI framework."
 ---
 
 # cuppa-ui
 
-One small kit (CSS + about 2 KB gzipped of JS + an icon sprite) that gives every app the same look: iOS-style controls, grouped lists, sheets and toasts on Catppuccin colors. It is the single source of truth for how the user's apps look. Reuse it instead of inventing styles.
+One small kit (CSS + about 2 KB gzipped of JS + an icon sprite) that gives every app the same look: native-style controls, grouped lists, sheets and toasts on Catppuccin colors. It is the single source of truth for how apps built with it look. Reuse it instead of inventing styles.
 
 ## What the kit is
 
@@ -33,7 +33,7 @@ One small kit (CSS + about 2 KB gzipped of JS + an icon sprite) that gives every
 - **Tokens only.** Colors come from Catppuccin roles (`bg-base`, `text-subtext0`, `bg-accent`). Never hard-code hex. Allowed exceptions: the white switch knob and slider thumb.
 - **Layers:** page `mantle`, card `base`, control `surface0`, pressed or raised `surface1`. Text on a solid accent or semantic color is `text-crust`.
 - **One accent per screen.** `accent` is user-switchable. Use `green`, `red`, `yellow`, `blue` only for meaning (success, danger, warning, info).
-- **Targets and type:** 44px minimum hit area, 17px body, system font stack (SF Pro on Apple, Segoe UI on Windows). No webfonts.
+- **Targets and type:** 44px minimum hit area, 17px body, system font stack (each platform's own font, Segoe UI on Windows). No webfonts.
 - **Icons:** Lucide only, from the sprite. No emoji as icons. Icon-only buttons need `aria-label`.
 - **Motion:** only `transform` and `opacity`; durations 150ms, 200ms (opacity half of a fade) or 260-500ms; one easing curve. `references/motion.md` is the only place the numbers are written. Reduced motion is already honored.
 - **No pop-in, no flash:** new items and shown parts fade in (`.appear`, `.appear-self`), page changes are one view transition (`UI.go`), re-renders keep unchanged nodes (`UI.setChildren`), images go through `UI.reveal`. See `references/motion.md`.
@@ -41,7 +41,7 @@ One small kit (CSS + about 2 KB gzipped of JS + an icon sprite) that gives every
 - **Offline:** no CDN scripts, fonts or images from third parties. Everything the page needs is built locally.
 - **Both themes:** every screen must read well in Latte (light) and Mocha (dark).
 - **One theme implementation.** Every app loads the kit's `theme.js` and uses its hooks (`data-flavor`, `data-accent`, `data-radius`) in the settings UI. The default accent is lavender. Never write a second flavor or accent switcher.
-- **Storage keys:** the theme owns `ui-flavor`, `ui-accent`, `ui-radius`. App data uses an `<app>_` prefix (`or_`, `kai_`).
+- **Storage keys:** the theme owns `ui-flavor`, `ui-accent`, `ui-radius`. App data uses an `<app>_` prefix (for example `app_`).
 - **Only hex allowed:** the `<meta name="theme-color">` value, because a meta tag cannot read a CSS variable. Use the Mocha `mantle` or `base` hex.
 
 ## Kit or project
@@ -62,7 +62,7 @@ One small kit (CSS + about 2 KB gzipped of JS + an icon sprite) that gives every
 | Group content | `card`, `group-list` + `row` | surfaces.md |
 | Poster or media tile with title and progress | `card-tap poster` + `from-X to-X` | surfaces.md |
 | Navigate | `tabbar`, `tabbar-float`, `side-item`, top bar | surfaces.md |
-| Confirm, short form, picker, contextual choice | `alert-ios`, `modal`, `sheet`, action sheet, `menu` | overlays-feedback.md |
+| Confirm, short form, picker, contextual choice | `alert-center`, `modal`, `sheet`, action sheet, `menu` | overlays-feedback.md |
 | Status, progress, loading, empty | `badge`, `alert`, `bar`, `spin-*`, `skel` | overlays-feedback.md |
 | Colors, type, radius, shadows, override variables | tokens | tokens.md |
 

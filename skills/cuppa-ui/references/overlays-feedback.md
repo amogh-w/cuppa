@@ -6,7 +6,7 @@ Open with `data-open="id"` on any button; close with `data-close` on a button in
 
 | Pattern | Class | Use |
 | --- | --- | --- |
-| Alert | `alert-ios` | short confirmation with 2 buttons |
+| Alert | `alert-center` | short confirmation with 2 buttons |
 | Modal | `modal` | short form or detail in a centered card |
 | Bottom sheet | `sheet` | mobile pickers, share, secondary flows |
 | Action sheet | `sheet` + `!bg-transparent !shadow-none` | pick one of a few actions |
@@ -15,7 +15,7 @@ Alert (centered, hairline-divided buttons, destructive on the right):
 
 ```html
 <button class="btn btn-gray" data-open="d-alert">Open alert</button>
-<dialog id="d-alert" class="alert-ios">
+<dialog id="d-alert" class="alert-center">
   <div class="p-5 text-center"><div class="t-headline">Delete this item?</div><div class="t-foot mt-1 text-subtext1">This action can't be undone.</div></div>
   <div class="grid grid-cols-2 border-t border-surface1/60">
     <button class="h-11 border-r border-surface1/60 text-[17px] text-accent" data-close>Cancel</button>
@@ -56,7 +56,7 @@ Rules: Escape closes (native). Keep modals short; anything long becomes a page o
 ## Confirming an action: `UI.confirm`
 
 ```js
-if (await UI.confirm({ icon: "power", danger: true, title: "Quit the player?", text: "This closes the player app on the PC.", ok: "Quit" })) doIt();
+if (await UI.confirm({ icon: "power", danger: true, title: "Quit the player?", text: "This closes the player on the PC.", ok: "Quit" })) doIt();
 ```
 
 One centered modal for every confirmation, so they all look and behave alike: icon in a tinted circle, title, one sentence, **Cancel** (`btn-gray`) and the primary button (`btn-filled`, or `btn-danger` when `danger: true`). It returns a `Promise<boolean>`; Escape and a click on the backdrop count as Cancel. Do not build one-off "tap again" confirmations.
@@ -126,7 +126,7 @@ Ring: an SVG `viewBox="0 0 36 36"`, rotated -90deg, two circles `r="15.5"` with 
 Gallery: spinners and skeletons.
 
 - `spin-ring`: default spinner for buttons and inline waits.
-- `spin-ios`: the 12-spoke Apple spinner. Markup: `<div class="spin-ios text-subtext0"><i style="--n:1"></i> ... <i style="--n:12"></i></div>`.
+- `spin-spokes`: the 12-spoke spinner. Markup: `<div class="spin-spokes text-subtext0"><i style="--n:1"></i> ... <i style="--n:12"></i></div>`.
 - `spin-dots`: three bouncing dots: `<div class="spin-dots"><i></i><i></i><i></i></div>`.
 - Skeleton: `skel` blocks shaped like the content (`skel size-12 !rounded-full`, `skel h-3.5 w-2/3`). Prefer skeletons for page and list loading, spinners for actions.
 

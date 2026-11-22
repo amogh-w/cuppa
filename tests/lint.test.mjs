@@ -51,7 +51,7 @@ test("motion: only transform/opacity/color, three durations, one easing", () => 
   flags(`<div class="duration-700 transition-opacity">`, "motion");
   flags(`<div class="transition-all duration-200">`, "motion");
   flags(`.a { @apply rounded-ctl px-1 transition; }`, "motion");
-  clean(`<div class="transition-opacity duration-500 ease-ios">`);
+  clean(`<div class="transition-opacity duration-500 ease-spring">`);
 });
 
 test("radius and type: kit tokens and the type scale only", () => {
