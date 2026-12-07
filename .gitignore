@@ -1,2 +1,28 @@
+# This machine's project list: absolute paths and project names. Never committed.
 harness.json
+harness.local.json
+
+# Dependencies and build leftovers
 node_modules/
+
+# Claude Code local settings and session files
+.claude/settings.local.json
+.claude/*.local.*
+
+# Secrets and local environment
+.env
+.env.*
+*.pem
+*.key
+
+# Backups of history or exports (may hold what was scrubbed from the repo)
+*.bundle
+*.patch.bak
+
+# Logs and OS or editor noise
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
