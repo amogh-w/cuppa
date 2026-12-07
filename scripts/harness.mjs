@@ -6,6 +6,7 @@
 //   node harness.mjs sync [--write]      same report; with --write, copy the masters over and write KIT_VERSION
 //   node harness.mjs lint [id]           check each project's own UI sources against the cuppa-ui rules (exit 1 on any finding)
 //   node harness.mjs check [id]          run scripts/check.ps1 of every project (or one), then the plugin's own tests
+//   node harness.mjs modules             list the shared modules and which projects take them
 //   node harness.mjs init <dir> --id <id> [--force]   scaffold check script, CI, rustfmt.toml, CLAUDE.md and README.md
 //   node harness.mjs learn --topic <t> --title "<fact>" --detail "<text>" [--found ..] [--use ..] [--about ..]
 //                                        add a playbook entry (source repo only; --about is needed for a new topic)
@@ -16,7 +17,7 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { dirname, join, resolve } from "node:path";
+import { dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { lintProject } from "./lint.mjs";
 import { addEntry, bumpVersion, isSourceRepo } from "./playbook.mjs";
@@ -65,6 +66,27 @@ export function readRegion(text, name) {
   return { head: text.slice(0, a + start.length), inner: text.slice(a + start.length, b), tail: text.slice(b) };
 }
 
+/** The shared modules: one folder per module under shared/, described by its module.json (summary, files,
+ *  requires). Adding a module is adding a folder; nothing here lists them. */
+export function sharedModules(root = PLUGIN_ROOT) {
+  const base = join(root, "shared");
+  const mods = {};
+  if (!existsSync(base)) return mods;
+  for (const e of readdirSync(base, { withFileTypes: true })) {
+    const manifest = join(base, e.name, "module.json");
+    if (!e.isDirectory() || !existsSync(manifest)) continue;
+    const j = JSON.parse(readFileSync(manifest, "utf8"));
+    mods[e.name] = { name: e.name, dir: join(base, e.name), summary: j.summary ?? "", files: j.files ?? [], requires: j.requires ?? [] };
+  }
+  return mods;
+}
+
+/** The master of a shared file: inside a module folder, else loose in shared/ (kept for old setups). */
+function sharedSource(mods, root, file) {
+  for (const m of Object.values(mods)) if (m.files.includes(file)) return join(m.dir, file);
+  return join(root, "shared", file);
+}
+
 /** Every file the harness manages in one project: { label, src, dst, state }. Regions are shared snippets kept
  *  between marker comments inside a project's own file (a page that cannot include files at build time). */
 export function inspect(project, root = PLUGIN_ROOT) {
@@ -73,14 +95,32 @@ export function inspect(project, root = PLUGIN_ROOT) {
   for (const f of project.kit?.files ?? []) {
     items.push({ label: `kit/${f}`, src: join(assets, KIT_MASTERS[f]), dst: join(project.root, project.kit.dir, f) });
   }
-  for (const [f, rel] of Object.entries(project.shared ?? {})) {
-    items.push({ label: f, src: join(root, "shared", f), dst: join(project.root, rel) });
+  const mods = sharedModules(root);
+  // "modules": { "pairing": { "rs": "src", "js": "web" } } takes a whole module, one folder per file type, so a file
+  // added to the module later arrives with the next sync. "shared" still maps single files to exact paths.
+  const want = new Map();
+  for (const [name, dirs] of Object.entries(project.modules ?? {})) {
+    const m = mods[name];
+    if (!m) { items.push({ label: `module ${name}`, problem: "no such module in shared/" }); continue; }
+    for (const need of m.requires) {
+      if (!project.modules[need]) items.push({ label: `module ${name}`, problem: `needs the "${need}" module` });
+    }
+    for (const f of m.files) {
+      if (project.regions?.[f]) continue; // kept inside the project's own page instead
+      const dir = dirs[extname(f).slice(1)];
+      if (dir === null) continue; // the project opts out of this file type
+      if (dir === undefined) items.push({ label: f, problem: `module "${name}" has no folder for .${extname(f).slice(1)} files` });
+      else want.set(f, join(dir, f));
+    }
   }
+  for (const [f, rel] of Object.entries(project.shared ?? {})) want.set(f, rel);
+  for (const [f, rel] of want) items.push({ label: f, src: sharedSource(mods, root, f), dst: join(project.root, rel) });
   for (const [f, spec] of Object.entries(project.regions ?? {})) {
-    items.push({ label: `${f} in ${spec.file}`, src: join(root, "shared", f), dst: join(project.root, spec.file), region: spec.marker });
+    items.push({ label: `${f} in ${spec.file}`, src: sharedSource(mods, root, f), dst: join(project.root, spec.file), region: spec.marker });
   }
   for (const it of items) {
-    if (!existsSync(it.dst)) it.state = "missing";
+    if (it.problem) it.state = it.problem;
+    else if (!existsSync(it.dst)) it.state = "missing";
     else if (it.region) {
       const r = readRegion(norm(it.dst), it.region);
       it.state = !r ? "no markers" : r.inner.trim() === norm(it.src).trim() ? "same" : "differs";
@@ -103,6 +143,7 @@ export function sync(projects, { write = false, root = PLUGIN_ROOT } = {}) {
     for (const it of inspect(project, root)) {
       if (it.state === "same") continue;
       drift++;
+      if (it.problem) { lines.push(`error  ${project.name}: ${it.label}: ${it.problem}`); continue; }
       lines.push(`${write ? "update" : "drift "} ${project.name}: ${it.label}${it.state === "same" ? "" : ` (${it.state})`}`);
       if (write && it.region) {
         const raw = readFileSync(it.dst, "utf8");
@@ -134,6 +175,18 @@ export function lint(projects, only) {
   return { findings, lines };
 }
 
+/** One line per shared module with the projects that take it (by "modules" or by mapping all its files). */
+export function moduleReport(projects, root = PLUGIN_ROOT) {
+  const mods = sharedModules(root);
+  return Object.values(mods).map((m) => {
+    const users = projects.filter((p) => p.modules?.[m.name] || m.files.every((f) => p.shared?.[f] || p.regions?.[f])).map((p) => p.id);
+    const needs = m.requires.length ? ` (needs ${m.requires.join(", ")})` : "";
+    return `${m.name.padEnd(12)} ${m.summary}${needs}
+             files: ${m.files.join(", ")}
+             used by: ${users.join(", ") || "no project yet"}`;
+  });
+}
+
 /** Run each project's check script, then the plugin's own node tests. Returns the number of failures. */
 export function check(projects, only, root = PLUGIN_ROOT) {
   let failures = 0;
@@ -145,7 +198,7 @@ export function check(projects, only, root = PLUGIN_ROOT) {
   }
   if (!only) {
     console.log("\n=== cuppa plugin tests ===");
-    const r = spawnSync(process.execPath, ["--test", "tests/*.test.mjs", "shared/*.test.mjs"], { cwd: root, stdio: "inherit" });
+    const r = spawnSync(process.execPath, ["--test", "tests/*.test.mjs", "shared/*/*.test.mjs"], { cwd: root, stdio: "inherit" });
     if (r.status !== 0) failures++;
   }
   return failures;
@@ -185,6 +238,12 @@ function main(argv) {
         drift ? (write ? `${drift} file(s) updated.` : `${drift} file(s) differ. Run: node harness.mjs sync --write`) : "Everything matches the masters.",
       );
       return !write && drift ? 1 : 0;
+    }
+    case "modules": {
+      let projects = [];
+      try { projects = loadProjects(); } catch { /* no harness.json: the catalog still prints */ }
+      moduleReport(projects).forEach((l) => console.log(l));
+      return 0;
     }
     case "lint": {
       const { findings, lines } = lint(loadProjects(), rest.find((a) => !a.startsWith("--")));
@@ -229,7 +288,7 @@ function main(argv) {
       return 0;
     }
     default:
-      console.error("usage: harness.mjs status | sync [--write] | lint [id] | check [id] | init <dir> --id <id> [--force] | learn --topic ... | release [--bump patch|minor|major]");
+      console.error("usage: harness.mjs status | sync [--write] | modules | lint [id] | check [id] | init <dir> --id <id> [--force] | learn --topic ... | release [--bump patch|minor|major]");
       return 2;
   }
 }

@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { KIT_MASTERS, inspect, init, kitVersion, loadProjects, readRegion, sync } from "../scripts/harness.mjs";
+import { KIT_MASTERS, inspect, init, kitVersion, loadProjects, moduleReport, readRegion, sharedModules, sync } from "../scripts/harness.mjs";
 
 let dir, root, proj, project;
 
@@ -125,4 +125,67 @@ test("init fills {{cuppa}} with the plugin's own folder", () => {
   put(join(root, "templates", "CLAUDE.md"), "masters in {{cuppa}}\n");
   init(join(dir, "new"), "n", { root });
   assert.equal(readFileSync(join(dir, "new", "CLAUDE.md"), "utf8"), `masters in ${root}\n`);
+});
+
+const mod = (name, files, extra = {}) => {
+  put(join(root, "shared", name, "module.json"), JSON.stringify({ summary: `${name} module`, files, ...extra }));
+  for (const f of files) put(join(root, "shared", name, f), `// master ${f}\n`);
+};
+
+test("a module is a folder with a module.json; nothing else lists it", () => {
+  mod("alpha", ["a.rs", "a.js"]);
+  mod("beta", ["b.rs"], { requires: ["alpha"] });
+  const mods = sharedModules(root);
+  assert.deepEqual(Object.keys(mods).sort(), ["alpha", "beta"]);
+  assert.deepEqual(mods.beta.requires, ["alpha"]);
+  assert.match(moduleReport([{ id: "p", modules: { alpha: { rs: "src", js: "web" } } }], root).join("\n"), /alpha .*\n.*files: a.rs, a.js\n.*used by: p/);
+});
+
+test("a project takes a whole module with one folder per file type, and gets files added to it later", () => {
+  mod("alpha", ["a.rs", "a.js"]);
+  project.modules = { alpha: { rs: "src", js: "web" } };
+  const r = sync([project], { write: true, root });
+  assert.equal(readFileSync(join(proj, "src", "a.rs"), "utf8"), "// master a.rs\n");
+  assert.equal(readFileSync(join(proj, "web", "a.js"), "utf8"), "// master a.js\n");
+  assert.equal(sync([project], { root }).drift, 0, r.lines.join("\n"));
+  mod("alpha", ["a.rs", "a.js", "a.html"]); // the module grows
+  project.modules.alpha.html = "web";
+  assert.equal(sync([project], { root }).drift, 1);
+});
+
+test("a module problem is an error, not a crash: unknown module, missing requirement, no folder for a file type", () => {
+  mod("alpha", ["a.rs"]);
+  mod("beta", ["b.rs", "b.js"], { requires: ["alpha"] });
+  project.modules = { ghost: {}, beta: { rs: "src" } };
+  const text = sync([project], { root }).lines.join("\n");
+  assert.match(text, /ghost: no such module/);
+  assert.match(text, /beta: needs the "alpha" module/);
+  assert.match(text, /no folder for \.js files/);
+});
+
+test("a shared file inside a module folder is found by its bare name, so older `shared` maps keep working", () => {
+  mod("alpha", ["a.rs"]);
+  project.shared = { "a.rs": "src/a.rs" };
+  sync([project], { write: true, root });
+  assert.equal(readFileSync(join(proj, "src", "a.rs"), "utf8"), "// master a.rs\n");
+});
+
+test("a module file the project keeps as a region, or opts out of by type, is not mapped as a file", () => {
+  mod("alpha", ["a.rs", "a.html", "a.js"]);
+  put(join(proj, "web", "index.html"), ["<!-- cuppa:a:start -->", "<!-- cuppa:a:end -->", ""].join("\n"));
+  project.modules = { alpha: { rs: "src", js: null } };
+  project.regions = { "a.html": { file: "web/index.html", marker: "a" } };
+  const labels = inspect(project, root).map((i) => i.label);
+  assert.ok(labels.includes("a.rs") && labels.includes("a.html in web/index.html"));
+  assert.ok(!labels.includes("a.js") && !labels.includes("a.html"));
+  assert.ok(inspect(project, root).every((i) => !i.problem));
+});
+
+test("the repo git-ignores everything machine-specific, so learn, release and sync never leak it", async () => {
+  const { execFileSync } = await import("node:child_process");
+  const repo = join(import.meta.dirname, "..");
+  const ignored = (p) => { try { execFileSync("git", ["check-ignore", "-q", p], { cwd: repo }); return true; } catch { return false; } };
+  for (const p of ["harness.json", "node_modules/x", ".env", ".claude/settings.local.json", "old-history.bundle", "run.log"]) assert.ok(ignored(p), `${p} should be ignored`);
+  // What the loop is meant to commit must not be ignored.
+  for (const p of ["harness.example.json", ".claude-plugin/plugin.json", "skills/playbook/references/index.md", "docs/playbook.svg", "shared/tray/module.json"]) assert.ok(!ignored(p), `${p} must stay tracked`);
 });
