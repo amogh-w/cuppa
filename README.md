@@ -1,7 +1,7 @@
-<p align="center"><img src="docs/hero.svg?v=0.6.2" alt="cuppa: one look, shared code and a playbook for every app" width="100%"></p>
+<p align="center"><img src="docs/hero.svg?v=0.7.0" alt="cuppa: one look, shared code and a playbook for every app" width="100%"></p>
 
 <p align="center">
-  <img alt="version" src="https://img.shields.io/badge/version-0.6.2-b4befe?style=flat-square&labelColor=1e1e2e">
+  <img alt="version" src="https://img.shields.io/badge/version-0.7.0-b4befe?style=flat-square&labelColor=1e1e2e">
   <img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude%20Code-plugin-cba6f7?style=flat-square&labelColor=1e1e2e">
   <img alt="Tailwind v4" src="https://img.shields.io/badge/Tailwind-v4-89b4fa?style=flat-square&labelColor=1e1e2e">
   <img alt="Catppuccin" src="https://img.shields.io/badge/Catppuccin-4%20flavors-a6e3a1?style=flat-square&labelColor=1e1e2e">
@@ -10,11 +10,11 @@
 
 A Claude Code plugin for keeping any set of apps looking and behaving the same, and for keeping what you learn building them.
 
-|  | **cuppa-ui** | **harness** | **playbook** |
-|---|---|---|---|
-| **What** | A native-style UI kit on Tailwind v4 and Catppuccin, offline, no CDN and no webfonts | Keeps your projects in step: one copy of the kit and of any shared code, synced and checked in each | What you have learned, by topic, written back from every project so the next one starts from it |
-| **Use it for** | Any web app, dashboard or settings screen that should look consistent | Any group of projects that share a look or code | Starting a project, reverse engineering something, or a problem you may have solved before |
-| **Skill** | `cuppa:cuppa-ui` | `cuppa:harness` | `cuppa:playbook` |
+|  | **cuppa-ui** | **shared** | **harness** | **playbook** |
+|---|---|---|---|---|
+| **What** | A native-style UI kit on Tailwind v4 and Catppuccin, offline, no CDN and no webfonts | A growing library of modules (pairing, tray, sleep timer and more), one folder each, written once | Keeps your projects in step: copies the kit and the modules into each, reports drift, runs the checks | What you have learned, by topic, written back from every project so the next one starts from it |
+| **Use it for** | Any web app, dashboard or settings screen that should look consistent | A feature a second app needs, so it is not written twice | Any group of projects that share a look or code | Starting a project, reverse engineering something, or a problem you may have solved before |
+| **Skill** | `cuppa:cuppa-ui` | `cuppa:shared` | `cuppa:harness` | `cuppa:playbook` |
 
 ## Install
 
@@ -30,7 +30,17 @@ irm https://raw.githubusercontent.com/amogh-w/cuppa/main/install.ps1 | iex
 curl -fsSL https://raw.githubusercontent.com/amogh-w/cuppa/main/install.sh | sh
 ```
 
-Run it again any time to update, then restart Claude Code. Options and the manual route are in [CLAUDE.md](CLAUDE.md#installing-and-updating).
+Restart Claude Code, then ask for what you want. Claude picks the right skill on its own: "start a new app with the cuppa look", "what did I learn about reverse engineering?", "add pairing to this project".
+
+**What the install alone gives you.** The UI kit and the playbook (reading) work straight away. To keep several projects in step, add shared modules, or write lessons back, clone the repo once and tell Claude where it is:
+
+```sh
+git clone https://github.com/amogh-w/cuppa
+```
+
+Set the `CUPPA_HOME` environment variable to that folder (PowerShell: `[Environment]::SetEnvironmentVariable("CUPPA_HOME", "C:\path\to\cuppa", "User")`; shell: `export CUPPA_HOME=~/cuppa` in your profile), then copy `harness.example.json` to `harness.json` and list your projects. The file is git-ignored, so your project names and paths stay on your machine.
+
+Run the install command again any time to update. Options and the manual route are in [CLAUDE.md](CLAUDE.md#installing-and-updating).
 
 ## Look
 

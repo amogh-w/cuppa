@@ -22,7 +22,7 @@
 
   <rect x="64" y="176" width="332" height="68" rx="14" fill="#313244"/>
   <circle cx="92" cy="210" r="7" fill="#cba6f7"/>
-  <text class="h" x="112" y="204">shared code</text><text class="s" x="112" y="228">shared/ · pairing, tray, sleep timer</text>
+  <text class="h" x="112" y="204">shared code</text><text class="s" x="112" y="228">shared/ · one folder per module</text>
 
   <rect x="64" y="256" width="332" height="68" rx="14" fill="#313244"/>
   <circle cx="92" cy="290" r="7" fill="#89b4fa"/>

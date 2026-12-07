@@ -7,7 +7,7 @@
     {
       "name": "cuppa",
       "source": "./",
-      "description": "cuppa-ui kit plus a harness that syncs, lints and checks the kit and shared code across your projects."
+      "description": "cuppa-ui kit, a growing library of shared modules, a harness that syncs and checks them across your projects, and a playbook of learnings."
     }
   ]
 }
