@@ -5,7 +5,7 @@ description: The user's accumulated build knowledge, kept so it never has to be 
 
 # playbook
 
-Everything learned while building the user's apps lives here, so the next project starts from known ground. The other two skills cover one area each (`cuppa-ui`: look, `harness`: shared code and syncing). This one covers the rest: how to approach work, and what turned out to be true.
+Everything learned while building the user's apps lives here, so the next project starts from known ground. The other skills cover one area each (`cuppa-ui`: look, `shared`: code modules, `harness`: syncing and checks). This one covers the rest: how to approach work, and what turned out to be true.
 
 ## Before starting work
 
@@ -31,7 +31,7 @@ When a task ends, when something non-obvious was learned mid-task, or when the u
 
    A new topic also needs `--about "<one line for the index>"`. The command refuses duplicates and refuses to run from the plugin cache.
 4. If an entry is now wrong, edit the topic file in the source repo to fix or delete it. A wrong entry costs more than a missing one.
-5. If the lesson is code that more than one app needs, it belongs in `shared/` (see the `harness` skill), and the playbook entry only points there.
+5. If the lesson is code that more than one app needs, it belongs in `shared/` (see the `shared` skill), and the playbook entry only points there.
 6. Tell the user what was added and where, so they can review it before it is released.
 
 ## Getting the update to every project
@@ -39,7 +39,7 @@ When a task ends, when something non-obvious was learned mid-task, or when the u
 A project's Claude session reads the plugin from the installed copy (`~/.claude/plugins/cache`), which is a snapshot. The source repo is the only place to write. The loop is:
 
 1. **Write** in the source repo with `learn` (above). `<cuppa repo>` is the git checkout of this plugin; set the environment variable `CUPPA_HOME` to it once. The harness script must be the one inside that checkout.
-2. **Release:** `node <cuppa repo>\scripts\harness.mjs release` bumps the version in `.claude-plugin/plugin.json` (`--bump minor` or `major` for bigger changes). Run the tests (`node --test "tests/*.test.mjs" "shared/*.test.mjs"`), then commit. Commit and push only when the user asks.
+2. **Release:** `node <cuppa repo>\scripts\harness.mjs release` bumps the version in `.claude-plugin/plugin.json` (`--bump minor` or `major` for bigger changes). Run the tests (`node --test "tests/*.test.mjs" "shared/*/*.test.mjs"`), then commit. Commit and push only when the user asks.
 3. **Publish:** push to the plugin's git remote. That is what makes it available to other machines and other people who installed it from the marketplace.
 4. **Pull:** run `/plugin update cuppa@cuppa` in each place the plugin is installed. Without the version bump Claude Code does not see a change. Until then a project keeps reading the old snapshot; to test an unreleased change use `claude --plugin-dir <cuppa repo>`.
 

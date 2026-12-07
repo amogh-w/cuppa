@@ -8,11 +8,8 @@
    {
      "id": "<id>", "name": "<Name>", "root": "C:/path/to/<dir>",
      "kit": { "dir": "web/ui", "files": ["kit.css", "palette.css", "ui.js", "icons.mjs", "theme.js"] },
-     "shared": { "remote-client.js": "web/remote-client.js", "pair-client.js": "web/pair-client.js",
-                 "admin.html": "web/admin.html", "admin.js": "web/admin.js",
-                 "applog.rs": "src/applog.rs", "pairing.rs": "src/pairing.rs", "netguard.rs": "src/netguard.rs",
-                 "pairroutes.rs": "src/pairroutes.rs", "admin.rs": "src/admin.rs",
-                 "shell.rs": "src/shell.rs", "autostart.rs": "src/autostart.rs" },
+     "modules": { "pairing": { "rs": "src", "js": "web" }, "dashboard": { "rs": "src", "js": "web", "html": "web" },
+                  "tray": { "rs": "src" }, "netguard": { "rs": "src" }, "applog": { "rs": "src" }, "phone-link": { "js": "web" } },
      "ui": { "sources": ["web/index.html"], "icons": "web/ui/icons.txt", "prefix": "<id>",
              "themeRef": { "file": "web/index.html", "needle": "/theme.js" } },
      "check": "scripts/check.ps1"

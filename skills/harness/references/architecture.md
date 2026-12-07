@@ -13,14 +13,7 @@ phone (PWA)  --- HTTP + WebSocket, LAN, paired cookie --->  daemon (Rust, axum)
 | Thing | Master | Why shared |
 |---|---|---|
 | cuppa-ui kit (`kit.css`, `palette.css`, `ui.js`, `icons.mjs`, optional `theme.js`) | `skills/cuppa-ui/assets` | One look for every app |
-| `pairing.rs` | `shared/` | One-time offers (6-digit code, QR secret, link token), per-device keys (only hashes stored), lockout, rename, remove all, pause |
-| `pairroutes.rs`, `pair-client.js`, `pair-screen.html` | `shared/` | The phone's side: `POST /pair`, `/pair/status`, `/pair/forget` and the code screen (kept between `cuppa:pair-screen` markers in the page) |
-| `admin.rs`, `admin.html`, `admin.js` | `shared/` | The loopback-only dashboard: add (named offers), rename, remove, pause pairing, autostart, restart |
-| `shell.rs`, `autostart.rs` | `shared/` | The tray (Open dashboard, Pair a phone, Copy phone link, Pause pairing, Start with Windows, Open log folder, Restart, Exit), single instance, restart, console attach, message boxes |
-| `netguard.rs` | `shared/` | Host and Origin checks that stop DNS rebinding and cross-site requests |
-| `sleeptimer.rs` | `shared/` | The sleep timer (set, cancel, end of episode, push to phones). Each app supplies a `Host`: what is playing, how to suspend, the reply key. To add a module like it: `new-shared-module.md` |
-| `applog.rs` | `shared/` | Small rotating file log; the only record in a GUI release build |
-| `remote-client.js` | `shared/` | The phone's WebSocket link: backoff, reconnect on return, silent-link detection |
+| Shared modules (pairing, dashboard, tray, sleep timer, network guard, phone link, event log, and more to come) | `shared/<module>/` | Features more than one app needs. One folder and `module.json` per module; `harness modules` is the catalog. See the `shared` skill |
 | `rustfmt.toml` | `shared/` | Width 120, `use_small_heuristics = "Max"` |
 
 Each project sets only what differs: `PAIRING_COOKIE` and `APP_NAME` in `lib.rs`, the two trait impls (`PairHost`, `AdminHost`) on its state type, its tray icon bytes and the log folder.

@@ -1,6 +1,6 @@
 # Adding a shared module
 
-Use this when a feature exists (or is about to exist) in more than one project: a Rust module, a phone-side script or a page snippet. The sleep timer (`shared/sleeptimer.rs`) is the worked example.
+Use this when a feature exists (or is about to exist) in more than one project: a Rust module, a phone-side script or a page snippet. The sleep timer (`shared/sleep-timer/`) is the worked example. A module is a folder; nothing else lists it, so none of these steps edits the engine or a catalog.
 
 ## 1. Decide if it belongs in `shared/`
 
@@ -20,13 +20,14 @@ Put the unit tests in the same file, against a mock of the trait. They run in ea
 
 ## 3. Write the master
 
-1. Create `shared/<name>.rs` (or `.js`, `.html`). Start it with a doc comment saying it is shared and where to edit it (copy the first lines of `sleeptimer.rs`).
-2. Format Rust with the repo config, from `shared/`: `rustfmt --edition 2021 --config-path rustfmt.toml <name>.rs`. Otherwise each project's `cargo fmt --check` reports drift.
-3. JS files get a `<name>.test.mjs` next to them (`node --test "shared/*.test.mjs"`).
+1. Create the folder `shared/<module>/` (a short kebab-case name) with the master files in it (`.rs`, `.js`, `.html`). Start each with a doc comment saying it is shared and where to edit it (copy the first lines of `sleep-timer/sleeptimer.rs`).
+2. Add `shared/<module>/module.json`: `{ "summary": "<one line: what it does>", "files": ["..."], "requires": ["<other module it calls into>"] }`. `requires` is optional. That file is the whole catalog entry; `harness modules` lists it at once.
+3. Format Rust with the repo config, from `shared/`: `rustfmt --edition 2021 --config-path rustfmt.toml <module>/<name>.rs`. Otherwise each project's `cargo fmt --check` reports drift.
+4. JS files get a `<name>.test.mjs` next to them (`node --test "shared/*/*.test.mjs"`).
 
 ## 4. Map it into the projects
 
-In `harness.json`, add one line to each project's `shared` object: `"<name>.rs": "src/<name>.rs"` (web files go under the project's UI folder, for example `"admin.js": "assets/ui/admin.js"`). A page snippet that sits inside a project's own file goes under `regions` instead (see `new-project.md`, step 4).
+In `harness.json`, add the module to each project's `modules` object with one folder per file type: `"<module>": { "rs": "src", "js": "web" }`. A page snippet that sits inside a project's own file goes under `regions` instead (see the harness skill's `new-project.md`, step 4). A single file can still be mapped by exact path under `shared`.
 
 If a project should not have it yet, leave it out of that project; `status` only checks what is mapped.
 
@@ -35,6 +36,7 @@ Then:
 ```
 node <cuppa repo>\scripts\harness.mjs sync --write
 node <cuppa repo>\scripts\harness.mjs status
+node <cuppa repo>\scripts\harness.mjs modules     # the new module is listed, with who uses it
 ```
 
 ## 5. Wire it into each project
@@ -48,8 +50,8 @@ node <cuppa repo>\scripts\harness.mjs status
 ## 6. Check and record
 
 1. `<h> check` runs formatting, clippy, tests and the UI lint for both projects, then the plugin's tests.
-2. Add the file to the "Shared with the other projects" lists in both projects' `CLAUDE.md`, to the table in `references/architecture.md`, and to the masters list in `SKILL.md`.
-3. If you added a new kind of file mapping or a new `harness.mjs` behavior, add a test in `tests/harness.test.mjs`.
+2. Add the files to the "Shared with the other projects" list in each project's `CLAUDE.md`. Do not add the module to any list in this repo: `module.json` is the catalog.
+3. If you changed how modules are read or mapped (`harness.mjs`), add a test in `tests/harness.test.mjs`.
 4. Bump `version` in `.claude-plugin/plugin.json` and run `/plugin update cuppa@cuppa` so the installed copy matches.
 
 ## Mistakes to avoid

@@ -5,7 +5,7 @@ Process rules and lessons for starting a project. Entries use `entry-template.md
 ## Starting checklist
 
 1. Check `index.md` for an earlier solution to part of this.
-2. Decide what will be shared with other apps before writing it (the `harness` skill, `new-shared-module.md`).
+2. Decide what will be shared with other apps before writing it (the `shared` skill, `references/new-module.md`).
 3. Set up the quality gate (format, lint, tests, same as CI) on day one, before features.
 4. Write the project's `CLAUDE.md` early: commands, layout, rules, gotchas.
 5. Write the security rules before the first route (`security.md`).
