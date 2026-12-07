@@ -1,0 +1,4 @@
+{
+  "summary": "Rotating event log that never holds secrets.",
+  "files": ["applog.rs"]
+}

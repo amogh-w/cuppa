@@ -1,0 +1,4 @@
+{
+  "summary": "Host and Origin checks against DNS rebinding and cross-site requests.",
+  "files": ["netguard.rs"]
+}

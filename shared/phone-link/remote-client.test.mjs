@@ -1,4 +1,4 @@
-// node --test "shared/*.test.mjs"    (from the cuppa plugin repo)
+// node --test "shared/*/*.test.mjs"    (from the cuppa plugin repo)
 import { test, mock, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";

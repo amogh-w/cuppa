@@ -1,0 +1,5 @@
+{
+  "summary": "Loopback-only page: add, rename, remove devices, pause pairing.",
+  "files": ["admin.rs", "admin.html", "admin.js"],
+  "requires": ["pairing", "netguard", "tray", "applog"]
+}
