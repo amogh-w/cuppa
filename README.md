@@ -1,7 +1,7 @@
-<p align="center"><img src="docs/hero.svg?v=0.6.1" alt="cuppa: one look, shared code and a playbook for every app" width="100%"></p>
+<p align="center"><img src="docs/hero.svg?v=0.6.2" alt="cuppa: one look, shared code and a playbook for every app" width="100%"></p>
 
 <p align="center">
-  <img alt="version" src="https://img.shields.io/badge/version-0.6.1-b4befe?style=flat-square&labelColor=1e1e2e">
+  <img alt="version" src="https://img.shields.io/badge/version-0.6.2-b4befe?style=flat-square&labelColor=1e1e2e">
   <img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude%20Code-plugin-cba6f7?style=flat-square&labelColor=1e1e2e">
   <img alt="Tailwind v4" src="https://img.shields.io/badge/Tailwind-v4-89b4fa?style=flat-square&labelColor=1e1e2e">
   <img alt="Catppuccin" src="https://img.shields.io/badge/Catppuccin-4%20flavors-a6e3a1?style=flat-square&labelColor=1e1e2e">
