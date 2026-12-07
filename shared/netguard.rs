@@ -2,8 +2,10 @@
 //! the cuppa plugin repo (shared/) and run `harness.mjs sync --write`, never in a project copy.
 use std::net::IpAddr;
 
-/// The address the client used must be one a person would type: an IP address, `localhost`, this PC's name
-/// or a `.local` name. That stops DNS rebinding (a web page re-pointing its own name at this PC).
+/// The address the client used must be one a person would type: an IP address, `localhost`, this PC's name or
+/// its `.local` form (`my-pc.local`, which Windows answers itself). Any other name, `.local` ones included, is
+/// refused: a stranger's page on the same network could otherwise re-point `evil.local` at this PC and be
+/// trusted as a local request. That is what stops DNS rebinding.
 pub fn host_allowed(host: &str, machine: &str) -> bool {
     let name = match host.strip_prefix('[') {
         Some(rest) => rest.split(']').next().unwrap_or(""),
@@ -18,9 +20,10 @@ pub fn host_allowed(host: &str, machine: &str) -> bool {
     let lower = name.to_ascii_lowercase();
     name.parse::<IpAddr>().is_ok()
         || lower == "localhost"
-        || lower.ends_with(".localhost")
-        || lower.ends_with(".local")
-        || (!machine.is_empty() && lower == machine.to_ascii_lowercase())
+        || (!machine.is_empty() && {
+            let m = machine.to_ascii_lowercase();
+            lower == m || lower.strip_suffix(".local") == Some(m.as_str())
+        })
 }
 
 /// A request that carries an `Origin` (every browser WebSocket and every cross-site fetch does) must come from
@@ -44,7 +47,8 @@ mod tests {
             "localhost",
             "my-pc:1990",
             "MY-PC:1990",
-            "laptop.local:1990",
+            "my-pc.local:1990",
+            "MY-PC.LOCAL",
             "10.0.0.5",
         ] {
             assert!(host_allowed(h, "My-PC"), "{h}");
@@ -53,7 +57,18 @@ mod tests {
 
     #[test]
     fn rebinding_style_hosts_are_refused() {
-        for h in ["", "evil.example:1990", "evil.example", "my-pc.evil.example:1990", ":1990", "attacker.com:80"] {
+        for h in [
+            "",
+            "evil.example:1990",
+            "evil.example",
+            "my-pc.evil.example:1990",
+            ":1990",
+            "attacker.com:80",
+            "evil.local:1990",
+            "laptop.local",
+            "x.localhost:1990",
+            "my-pc.local.evil.example",
+        ] {
             assert!(!host_allowed(h, "My-PC"), "{h}");
         }
     }
