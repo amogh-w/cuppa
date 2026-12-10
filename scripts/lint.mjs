@@ -42,7 +42,7 @@ const toMs = (tok) => { const m = /^(\d*\.?\d+)(ms|s)$/.exec(tok); return m ? (m
 /** Matches of `re` (global) as { index, groups } for text. */
 const all = (text, re) => [...text.matchAll(re)];
 
-export function lintSource(file, raw, { icons = null, prefix = null, legacyKeys = [] } = {}) {
+export function lintSource(file, raw, { icons = null, prefix = null, legacyKeys = [], colourOnly = false } = {}) {
   const text = stripComments(raw);
   const out = [];
   const add = (index, rule, msg) => out.push({ file, line: lineOf(text, index), rule, msg });
@@ -105,13 +105,35 @@ export function lintSource(file, raw, { icons = null, prefix = null, legacyKeys 
       checkEasing(m.index, item);
     }
   }
-  for (const m of all(text, /@keyframes\s+[\w-]+\s*\{/g)) {
-    let depth = 1, i = m.index + m[0].length;
-    const start = i;
+  const blockBody = (from) => {
+    let depth = 1, i = from;
     while (i < text.length && depth) { if (text[i] === "{") depth++; else if (text[i] === "}") depth--; i++; }
-    for (const d of all(text.slice(start, i), /([a-z-]+)\s*:/g)) {
+    return text.slice(from, i);
+  };
+  // Entrances start at scale .94 or more and never overshoot past 1 (no bounce). See references/motion.md.
+  // Overshoot is a step past 1 that later comes back down (a ripple that only grows and fades is fine).
+  const checkScale = (index, body, overshoot) => {
+    const vals = all(body, /(?<![\w-])scale\(\s*(\d*\.?\d+)\s*\)/g).map((s) => parseFloat(s[1]));
+    for (const v of vals) if (v < 0.94) add(index, "motion", `scale(${v}): an entrance starts at .94 or more`);
+    if (overshoot) vals.forEach((v, k) => {
+      if (v > 1 && vals.slice(k + 1).some((w) => w < v)) add(index, "motion", `scale(${v}) then back: no overshoot or bounce`);
+    });
+  };
+  for (const m of all(text, /@keyframes\s+[\w-]+\s*\{/g)) {
+    const body = blockBody(m.index + m[0].length);
+    for (const d of all(body, /([a-z-]+)\s*:/g)) {
       if (!KEYFRAME_OK.has(d[1])) add(m.index, "motion", `@keyframes animates "${d[1]}": only transform and opacity`);
     }
+    checkScale(m.index, body, true);
+  }
+  for (const m of all(text, /@starting-style\s*\{/g)) checkScale(m.index, blockBody(m.index + m[0].length), false);
+  for (const m of all(text, /--modal-from\s*:\s*([^;}]+)/g)) checkScale(m.index, m[1], false);
+  for (const m of all(text, /(?<![\w-])starting:scale-(\d+)(?![\w-])/g)) {
+    if (+m[1] < 94) add(m.index, "motion", `starting:scale-${m[1]}: an entrance starts at .94 or more`);
+  }
+  // Looping animation is for loaders only; a status dot changes colour instead of pulsing.
+  for (const m of all(text, /(?<![\w-])animate-(pulse|ping|bounce)(?![\w-])/g)) {
+    add(m.index, "motion", `animate-${m[1]}: loops are for loaders (spin-*, skel, bar-indet, spin-dots); change a status dot's colour instead`);
   }
   for (const m of all(text, /(?<![\w-])duration-(\d+)\b/g)) if (!DURATIONS(+m[1])) add(m.index, "motion", `duration-${m[1]} is off the scale`);
   for (const m of all(text, /(?<![\w-])(transition-(all|shadow|\[[^\]]*\])|ease-(in|out|in-out)|transition(?=[\s"';}]))(?![\w:-])/g)) {
@@ -176,6 +198,8 @@ export function lintSource(file, raw, { icons = null, prefix = null, legacyKeys 
     const ok = legacyKeys.includes(key) || /^ui-(flavor|accent|radius)$/.test(key) || (prefix && new RegExp(`^${prefix}_`).test(key));
     if (!ok) add(m.index, "storage", `storage key "${key}": use "${prefix ?? "<app>"}_..." (ui-* is reserved for theme.js)`);
   }
+  // Colour-only mode ("ui.colourOnly": true): the kit decides colour, theme, storage and icons; the project owns type, shape, layers and motion.
+  if (colourOnly) return out.filter((f) => !/^(motion|radius|type|surface)$/.test(f.rule));
   return out;
 }
 
@@ -192,7 +216,7 @@ export function lintProject(project) {
   for (const rel of ui.sources ?? []) {
     const path = join(project.root, rel);
     if (!existsSync(path)) { findings.push({ file: rel, line: 0, rule: "config", msg: "source listed in harness.json not found" }); continue; }
-    findings.push(...lintSource(rel, readFileSync(path, "utf8"), { icons, prefix: ui.prefix, legacyKeys: ui.legacyKeys ?? [] }));
+    findings.push(...lintSource(rel, readFileSync(path, "utf8"), { icons, prefix: ui.prefix, legacyKeys: ui.legacyKeys ?? [], colourOnly: !!ui.colourOnly }));
   }
   if (ui.themeRef) {
     const p = join(project.root, ui.themeRef.file);

@@ -24,8 +24,9 @@ Run through this before calling a screen done. Open it in Latte and Mocha at pho
 - [ ] Nothing pops in: new list items and newly shown parts fade in (`.appear`, `.appear-self`); page changes use `UI.go()`.
 - [ ] Nothing flashes: re-renders keep unchanged nodes (`UI.setChildren()`), cached images show at once (`UI.reveal()`), a loading page shows its own skeleton, and the last data shown is rendered from storage on start.
 - [ ] Press feedback works on touch (buttons scale, rows highlight).
-- [ ] Animations follow `motion.md`: transform and opacity only, 150ms / 200ms / 260-500ms, `var(--ease)`. Nothing breaks when animations are disabled.
+- [ ] Animations follow `motion.md`: transform and opacity only, 150ms / 200ms / 260-500ms, `var(--ease)`, no bounce, exits shorter than entrances, entrances from scale .94 or more. Nothing breaks when animations are disabled.
 - [ ] `node <plugin>/scripts/harness.mjs lint` reports no findings.
+- [ ] If Impeccable is installed: `npx impeccable detect src/` has no primary findings (suppress a rule only with a reason). The taste rules are its job, not this list's; see `design-skills.md`.
 
 ## Contrast and theming
 

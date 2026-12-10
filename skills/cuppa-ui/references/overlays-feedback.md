@@ -35,7 +35,7 @@ Modal:
 </div></dialog>
 ```
 
-Bottom sheet (grabber on top, rises with the spring curve, drag down to dismiss):
+Bottom sheet (grabber on top, rises with the ease-out curve, drag down to dismiss):
 
 ```html
 <dialog id="d-sheet" class="sheet"><div class="p-5 pb-8">
@@ -98,7 +98,7 @@ Gallery: **Badges A**.
 
 ## Banners
 
-Gallery: tinted banners and left-bar callouts. Pick a tone class: `tone-info`, `tone-success`, `tone-warn`, `tone-danger`.
+Gallery: tinted banners and outlined callouts (`alert-bar`: a hairline in the tone all the way round, never a one-sided stripe). Pick a tone class: `tone-info`, `tone-success`, `tone-warn`, `tone-danger`.
 
 ```html
 <div class="alert tone-success"><svg class="size-5 shrink-0"><use href="/icons.svg#circle-check"/></svg><div>Saved successfully.</div></div>
@@ -127,7 +127,7 @@ Gallery: spinners and skeletons.
 
 - `spin-ring`: default spinner for buttons and inline waits.
 - `spin-spokes`: the 12-spoke spinner. Markup: `<div class="spin-spokes text-subtext0"><i style="--n:1"></i> ... <i style="--n:12"></i></div>`.
-- `spin-dots`: three bouncing dots: `<div class="spin-dots"><i></i><i></i><i></i></div>`.
+- `spin-dots`: three dots that brighten in turn: `<div class="spin-dots"><i></i><i></i><i></i></div>`.
 - Skeleton: `skel` blocks shaped like the content (`skel size-12 !rounded-full`, `skel h-3.5 w-2/3`). Prefer skeletons for page and list loading, spinners for actions.
 
 ## Empty and error states

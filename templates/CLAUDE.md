@@ -10,6 +10,12 @@ Fill in what this project does and how it is laid out.
   `node {{cuppa}}\scripts\harness.mjs status` (add `sync --write` to repair drift).
 - Use PowerShell with `$env:USERPROFILE\.cargo\bin` on PATH. Rust formatting is `rustfmt.toml` (width 120).
 
+## UI
+
+- All UI, design and animation work starts with the `cuppa:cuppa-ui` skill. It routes review, polish and animation to
+  Impeccable, Emil Kowalski's and Jakub Krehel's skills, and its rules (tokens, `references/motion.md`) win over theirs and
+  over Motion's skills. `harness.mjs lint` enforces the mechanical part.
+
 ## Shared with the other projects (do not edit here)
 
 - `src/pairing.rs`, `src/pairroutes.rs`, `src/admin.rs`, `src/shell.rs`, `src/autostart.rs`, `src/netguard.rs`, `src/applog.rs`, the

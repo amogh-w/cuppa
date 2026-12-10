@@ -47,11 +47,26 @@ test("motion: only transform/opacity/color, three durations, one easing", () => 
   flags(`.a { animation: x 0.3s ease-out; }`, "motion");
   flags(`@keyframes grow { from { width: 0; } to { width: 100%; } }`, "motion");
   flags(`@keyframes pulse { 0% { box-shadow: 0 0 0 0 red; } }`, "motion");
-  clean(`@keyframes pop { from { transform: scale(0.6); opacity: 0; } to { transform: none; } }`);
+  clean(`@keyframes pop { from { transform: scale(0.94); opacity: 0; } to { transform: none; } }`);
   flags(`<div class="duration-700 transition-opacity">`, "motion");
   flags(`<div class="transition-all duration-200">`, "motion");
   flags(`.a { @apply rounded-ctl px-1 transition; }`, "motion");
   clean(`<div class="transition-opacity duration-500 ease-spring">`);
+});
+
+test("motion: entrances start at .94 or more, nothing overshoots, status dots do not pulse", () => {
+  flags(`@keyframes pop { from { transform: scale(0.6); opacity: 0; } to { transform: none; } }`, "motion");
+  flags(`@keyframes pop { 0% { transform: scale(0.94); } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }`, "motion");
+  flags(`@starting-style { .m[open] { transform: scale(0.9); opacity: 0; } }`, "motion");
+  flags(`.m { --modal-from: scale(0.8); }`, "motion");
+  flags(`<div class="starting:scale-90">`, "motion");
+  flags(`<span class="size-2 animate-pulse">`, "motion");
+  flags(`dot.classList.toggle("animate-ping", !ok)`, "motion");
+  flags(`<i class="animate-bounce">`, "motion");
+  clean(`@starting-style { .m[open] { transform: scale(0.96); opacity: 0; } }`);
+  clean(`@keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }`);
+  clean(`@keyframes ripple { from { transform: scale(1); opacity: 0.65; } to { transform: scale(9); opacity: 0; } }`);
+  clean(`<div class="starting:scale-95 spin-ring">`);
 });
 
 test("radius and type: kit tokens and the type scale only", () => {
@@ -105,4 +120,11 @@ test("findings carry the file and a 1-based line number", () => {
   assert.equal(found.length, 1);
   assert.equal(found[0].file, "a.css");
   assert.equal(found[0].line, 2);
+});
+
+test("colour-only mode skips motion, radius, type and surface rules but keeps colour", () => {
+  const css = `.a { border-radius: 7px; font-size: 21px; transition: transform 0.3s ease-in; }`;
+  assert.ok(rules(css).length > 0);
+  clean(css, { colourOnly: true });
+  flags(`.a { color: #fff; }`, "color", { colourOnly: true });
 });

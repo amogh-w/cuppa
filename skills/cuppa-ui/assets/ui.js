@@ -75,10 +75,10 @@
     el.appendChild(document.createTextNode(msg));
     box.appendChild(el);
     setTimeout(() => {
-      el.style.transition = "opacity .3s, transform .3s";
+      el.style.transition = "opacity .2s var(--ease), transform .2s var(--ease)"; // exits are faster than entrances
       el.style.opacity = 0;
       el.style.transform = "translateY(-20px)";
-      setTimeout(() => el.remove(), 300);
+      setTimeout(() => el.remove(), 200);
     }, 2600);
   };
 
@@ -121,9 +121,9 @@
       const fast = dy / Math.max(1, performance.now() - t0) > 0.6;
       active = false;
       if (dy > d.offsetHeight * 0.3 || (fast && dy > 40)) {
-        d.style.transition = "transform .25s var(--ease)";
+        d.style.transition = "transform .2s var(--ease)";
         d.style.transform = "translateY(100%)";
-        setTimeout(() => { d.close(); reset(); }, 230);
+        setTimeout(() => { d.close(); reset(); }, 190);
       } else {
         reset();
       }
@@ -270,7 +270,7 @@
       el.style.opacity = 0;
       el.style.backgroundImage = `url("${url}")`;
       void el.offsetWidth;
-      el.style.transition = "opacity .5s var(--ease)";
+      el.style.transition = "opacity .3s var(--ease)";
       el.style.opacity = 1;
       if (onShown) onShown();
     };

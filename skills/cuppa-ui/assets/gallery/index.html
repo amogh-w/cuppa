@@ -201,7 +201,7 @@
   <div class="mt-5 grid gap-4 md:grid-cols-2">
     <div class="variant" data-name="Alert (centered buttons)"><button class="btn btn-gray" data-open="d-alert">Open alert</button></div>
     <div class="variant" data-name="Form modal (centered card)"><button class="btn btn-gray" data-open="d-modal">Open modal</button></div>
-    <div class="variant" data-name="Bottom sheet (spring, grabber)"><button class="btn btn-gray" data-open="d-sheet">Open sheet</button></div>
+    <div class="variant" data-name="Bottom sheet (grabber)"><button class="btn btn-gray" data-open="d-sheet">Open sheet</button></div>
     <div class="variant" data-name="Action sheet"><button class="btn btn-gray" data-open="d-action">Open action sheet</button></div>
     <div class="variant" data-name="Popover / context menu"><button class="btn btn-gray" data-menu="m1">More<i data-i="ellipsis" class="size-5"></i></button></div>
     <div class="variant" data-name="Pills: info / success / error">
@@ -268,11 +268,11 @@
 <!-- ================= MOTION ================= -->
 <section id="motion" data-title="Motion">
   <h2 class="t-title1">Motion</h2>
-  <p class="t-sub mt-1 text-subtext0">One easing curve (spring-out), two durations: 140ms for taps, 260-500ms for movement. Only transform and opacity animate. Respects reduced-motion.</p>
+  <p class="t-sub mt-1 text-subtext0">One easing curve (exponential, decelerating), 150ms for taps, 200ms for fades, 260-500ms for movement; no bounce. Only transform and opacity animate. Respects reduced-motion.</p>
   <div class="mt-5 grid gap-4 md:grid-cols-2">
     <div class="variant" data-name="Press feedback (scale .97)">
       <div class="flex items-center gap-3"><button class="btn btn-filled">Press me</button><div class="card card-raised card-tap !p-3 t-sub">Press me too</div></div></div>
-    <div class="variant" data-name="Pop (spring in)">
+    <div class="variant" data-name="Pop (scale in, no overshoot)">
       <div class="flex items-center gap-4"><div id="mo-pop" class="m-pop grid size-14 place-items-center rounded-card bg-accent text-crust"><i data-i="heart" class="size-6"></i></div><button class="btn btn-sm btn-gray" data-replay="mo-pop">Replay</button></div></div>
     <div class="variant" data-name="Staggered list rise">
       <div class="flex items-start gap-4"><div id="mo-st" class="m-stagger group-list w-48"><div class="row row-plain" style="--i:0">One</div><div class="row row-plain" style="--i:1">Two</div><div class="row row-plain" style="--i:2">Three</div></div><button class="btn btn-sm btn-gray" data-replay="mo-st">Replay</button></div></div>

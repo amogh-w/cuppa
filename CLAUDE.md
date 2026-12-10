@@ -8,7 +8,7 @@ The source of the `cuppa` Claude Code plugin. Four skills, one repo:
 
 | Part | Skill | Lives in | Is |
 |---|---|---|---|
-| cuppa-ui | `cuppa:cuppa-ui` | `skills/cuppa-ui` | Tailwind v4 + Catppuccin UI kit, offline, no CDN or webfonts. Masters in `assets/`: `src/kit.css`, `src/palette.css`, `ui.js`, `theme.js`, `scripts/icons.mjs`, `icons.txt`/`icons.svg`. |
+| cuppa-ui | `cuppa:cuppa-ui` | `skills/cuppa-ui` | Tailwind v4 + Catppuccin UI kit, offline, no CDN or webfonts. Masters in `assets/`: `src/kit.css`, `src/palette.css`, `ui.js`, `theme.js`, `scripts/icons.mjs`, `icons.txt`/`icons.svg`. Kept barebones on purpose; it is the **entry point to three external design skills** (Impeccable, Emil Kowalski, Jakub Krehel) that do the heavy lifting: `references/design-skills.md` says when to call each and who wins. |
 | shared | `cuppa:shared` | `skills/shared`, `shared/` | The library of shared modules (pairing, dashboard, tray, sleep timer, and whatever is added), one folder each with a `module.json`. |
 | harness | `cuppa:harness` | `skills/harness`, `scripts/`, `templates/` | The engine: copies the kit and the shared modules into every project, reports drift, lints and checks them, scaffolds new projects. |
 | playbook | `cuppa:playbook` | `skills/playbook` | Project-agnostic learnings by topic. |
@@ -75,8 +75,9 @@ Testing the scripts without touching the real setup: set `CLAUDE_CONFIG_DIR` to 
 
 - `harness.mjs` locates masters relative to itself, so it works from the repo or the plugin cache (except `learn` and `release`, which need a `.git`). `KIT_MASTERS` maps project kit filenames to master paths; the kit version is a hash of the core files plus the palette version. CRLF is normalized before comparing, so line endings never count as drift. `init` fills `{{id}}`, `{{name}}` and `{{cuppa}}` (this repo's folder) in `templates/`.
 - `lint.mjs` enforces the cuppa-ui rules over each project's `ui.sources`: no hex colors (only the `theme-color` meta), CDN or external URLs, or emoji; icon names must be in `icons.txt`; durations, easings and animated properties on the motion scale; radii and type sizes on the kit scale; surfaces in the right layer; `innerHTML` only with literals, `esc()`, `raw()` or `ico()`; `aria-label` on icon-only buttons; one theme switcher; storage keys with the app prefix. Every finding fails.
+- **cuppa-ui stays barebones.** It holds tokens, base components, the theme switcher and the motion scale. Critique, polish, animation craft and accessibility are left to the external design skills that `cuppa:cuppa-ui` routes to; the plugin never installs or vendors them (third-party code, Impeccable hooks). Do not grow the kit with what those skills teach; a class joins `kit.css` only when every app needs it. The kit's tokens outrank all three skills; their disagreements are settled once in `references/design-skills.md` (new ones by star count) and the numbers live in `references/motion.md`. To change a decision, edit both, mirror anything mechanical in `lint.mjs` with a test.
 - A UI rule lives once, in the cuppa-ui skill (`references/motion.md` for motion). To change one: change the skill, mirror it in `lint.mjs` with a test in `tests/lint.test.mjs`, run `lint`, fix what it finds in the projects. Project docs point at the skill and never restate numbers.
-- The theme is one file, `theme.js`: it stores `ui-flavor`, `ui-accent`, `ui-radius` (tight, regular, soft); no app writes a second switcher. Motion has one scale (150 ms, 200 ms, or 260 to 500 ms; transform and opacity only).
+- The theme is one file, `theme.js`: it stores `ui-flavor`, `ui-accent`, `ui-radius` (tight, regular, soft); no app writes a second switcher. Motion numbers live only in `references/motion.md`.
 - Rust files in a shared module are formatted with `shared/rustfmt.toml` (width 120): `rustfmt --edition 2021 <file>`, otherwise projects' `cargo fmt --check` reports drift. Each project supplies only app-specific bits (`PAIRING_COOKIE`, `APP_NAME`, `PairHost`/`AdminHost` impls, tray icon, log folder). Protocol enums are deliberately not shared.
 - Deeper background and recipes are in `skills/harness/references/` (`architecture.md`, `new-project.md`, `readme.md`) and `skills/shared/references/new-module.md`.
 
@@ -102,6 +103,9 @@ The loop:
 | To | Read |
 |---|---|
 | Use or extend the UI kit | `skills/cuppa-ui/SKILL.md` |
+| Review, polish or animate a UI with Impeccable, Emil or Jakub | `skills/cuppa-ui/references/design-skills.md` |
+| Install the plugin, the clone and the design skills (for people) | `docs/install.md` |
+| Use cuppa-ui day to day (for people) | `docs/cuppa-ui.md` |
 | Sync or check projects | `skills/harness/SKILL.md` |
 | Use, change or add a shared module | `skills/shared/SKILL.md` |
 | Look up or record learnings | `skills/playbook/SKILL.md`, `skills/playbook/references/index.md` |
