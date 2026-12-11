@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
   Installs the cuppa plugin from GitHub, or updates it if it is already installed. Also installs the outside
-  plugins listed in cuppa's marketplace (Impeccable, Emil, Jakub's interfaces, Matt Pocock's skills); their code
+  plugins listed in cuppa's marketplace (Impeccable, Emil, Jakub's interfaces, Matt Pocock's skills, Humanizer); their code
   comes from their own repositories.
 
 .DESCRIPTION
@@ -40,7 +40,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 $Name = "cuppa"                # plugin and marketplace name
-$Extras = @("impeccable", "emil", "interfaces", "mattpocock-skills")   # outside plugins listed in the cuppa marketplace
+$Extras = @("impeccable", "emil", "interfaces", "mattpocock-skills", "humanizer")   # outside plugins listed in the cuppa marketplace
 
 function Say($msg)  { Write-Host "==> $msg" -ForegroundColor Cyan }
 function Fail($msg) { Write-Host "error: $msg" -ForegroundColor Red; exit 1 }

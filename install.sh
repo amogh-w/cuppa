@@ -1,7 +1,7 @@
 #!/bin/sh
 # Installs the cuppa plugin from GitHub, or updates it if it is already installed. macOS, Linux and WSL.
 # Also installs the outside plugins listed in cuppa's marketplace (Impeccable, Emil, Jakub's interfaces, Matt Pocock's
-# skills); their code comes from their own repositories.
+# skills, Humanizer); their code comes from their own repositories.
 # Supports Claude Code for now. Run it again any time to update.
 #
 #   From a clone:  ./install.sh
@@ -22,7 +22,7 @@ REPO="amogh-w/cuppa"
 SCOPE="user"
 RESET=0
 AGENT="claude"
-EXTRAS="impeccable emil interfaces mattpocock-skills"   # outside plugins listed in the cuppa marketplace
+EXTRAS="impeccable emil interfaces mattpocock-skills humanizer"   # outside plugins listed in the cuppa marketplace
 NAME="cuppa"          # plugin and marketplace name
 
 if [ -t 1 ]; then CYAN='\033[36m'; RED='\033[31m'; YELLOW='\033[33m'; OFF='\033[0m'; else CYAN=''; RED=''; YELLOW=''; OFF=''; fi
