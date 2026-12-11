@@ -21,23 +21,24 @@ Put the unit tests in the same file, against a mock of the trait. They run in ea
 ## 3. Write the master
 
 1. Create the folder `shared/<module>/` (a short kebab-case name) with the master files in it (`.rs`, `.js`, `.html`). Start each with a doc comment saying it is shared and where to edit it (copy the first lines of `sleep-timer/sleeptimer.rs`).
-2. Add `shared/<module>/module.json`: `{ "summary": "<one line: what it does>", "files": ["..."], "requires": ["<other module it calls into>"] }`. `requires` is optional. That file is the whole catalog entry; `harness modules` lists it at once.
-3. Format Rust with the repo config, from `shared/`: `rustfmt --edition 2021 --config-path rustfmt.toml <module>/<name>.rs`. Otherwise each project's `cargo fmt --check` reports drift.
+2. Add `shared/<module>/module.json`: `{ "summary": "<one line: what it does>", "stack": "<stack or list of stacks>", "files": ["..."], "requires": ["<other module it calls into>"] }`. `stack` names folders in `skills/stacks` (`"rust"`, or `["rust", "web"]` for a module with server and page files); `requires` is optional. That file is the whole catalog entry; `harness modules` lists it at once.
+3. Format Rust with the rust stack's config: `rustfmt --edition 2021 --config-path skills/stacks/rust/files/rustfmt.toml shared/<module>/<name>.rs`, so it matches the projects' own formatting.
 4. JS files get a `<name>.test.mjs` next to them (`node --test "shared/*/*.test.mjs"`).
 
 ## 4. Map it into the projects
 
-In `harness.json`, add the module to each project's `modules` object with one folder per file type: `"<module>": { "rs": "src", "js": "web" }`. A page snippet that sits inside a project's own file goes under `regions` instead (see the harness skill's `new-project.md`, step 4). A single file can still be mapped by exact path under `shared`.
+In `harness.json`, add the module to each project's `modules` object with one folder per file type: `"<module>": { "rs": "src", "js": "web" }`. A page snippet that sits inside a project's own file goes under `regions` instead (see the playbook's `phone-remote-apps.md`, step 2). A single file can still be mapped by exact path under `shared`.
 
-If a project should not have it yet, leave it out of that project; `status` only checks what is mapped.
+If a project should not have it yet, leave it out of that project; `sync` only copies what is mapped.
 
 Then:
 
+```sh
+node "$CUPPA_HOME/scripts/harness.mjs" sync --write
+node "$CUPPA_HOME/scripts/harness.mjs" modules     # the new module is listed, with its stacks and who uses it
 ```
-node <cuppa repo>\scripts\harness.mjs sync --write
-node <cuppa repo>\scripts\harness.mjs status
-node <cuppa repo>\scripts\harness.mjs modules     # the new module is listed, with who uses it
-```
+
+(PowerShell: `node "$env:CUPPA_HOME\scripts\harness.mjs" …`.)
 
 ## 5. Wire it into each project
 
@@ -45,11 +46,11 @@ node <cuppa repo>\scripts\harness.mjs modules     # the new module is listed, wi
 2. Implement the trait on something the app already owns, in the app's own file (for example `relay.rs` or `command.rs`). Keep this adapter thin: it translates, it does not decide.
 3. Replace the old inline code. Delete what the module now owns, including its tests and constants.
 4. If clients need the result pushed to every phone, send it through the app's broadcast channel (for example a broadcast channel that each connection listens to).
-5. Match the UI: the two apps have different markup, but the same choices (presets, labels, error messages) and the same message names. Add the message to `tests/fixtures/protocol.json` and `tests/protocol.rs` in each project (see "Adding a protocol message" in each `CLAUDE.md`).
+5. Match the UI: the two apps have different markup, but the same choices (presets, labels, error messages) and the same message names. Add the message to `tests/fixtures/protocol.json` and `tests/protocol.rs` in each project (see the playbook's `phone-remote-apps.md`).
 
-## 6. Check and record
+## 6. Test and record
 
-1. `<h> check` runs formatting, clippy and tests for both projects, then the plugin's tests.
+1. Run the module's tests here and each project's own tests (what is worth running is in the stack guides).
 2. Add the files to the "Shared with the other projects" list in each project's `CLAUDE.md`. Do not add the module to any list in this repo: `module.json` is the catalog.
 3. If you changed how modules are read or mapped (`harness.mjs`), add a test in `tests/harness.test.mjs`.
 4. Bump `version` in `.claude-plugin/plugin.json` and run `/plugin update cuppa@cuppa` so the installed copy matches.

@@ -1,4 +1,5 @@
 {
   "summary": "Set, cancel, end of episode; pushed to every phone.",
+  "stack": "rust",
   "files": ["sleeptimer.rs"]
 }

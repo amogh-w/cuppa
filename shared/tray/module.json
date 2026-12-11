@@ -1,5 +1,6 @@
 {
   "summary": "Tray menu (open dashboard, copy phone link, start with Windows, restart, exit), one instance per port.",
+  "stack": "rust",
   "files": ["shell.rs", "autostart.rs"],
   "requires": ["applog"]
 }

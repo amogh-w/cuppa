@@ -26,7 +26,7 @@
 
   <rect x="64" y="256" width="332" height="68" rx="14" fill="#313244"/>
   <circle cx="92" cy="290" r="7" fill="#89b4fa"/>
-  <text class="h" x="112" y="284">harness</text><text class="s" x="112" y="308">status · sync · check</text>
+  <text class="h" x="112" y="284">harness</text><text class="s" x="112" y="308">sync · init · learn</text>
 
   <!-- sync arrows: from the kit and shared rows to each project -->
   <g fill="none" stroke="#b4befe" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -44,13 +44,13 @@
     <text class="t" x="788" y="74">PROJECT A</text>
     <rect x="788" y="92" width="168" height="44" rx="12" fill="#313244"/><circle cx="810" cy="114" r="6" fill="#b4befe"/><text class="c" x="826" y="120">kit copy</text>
     <rect x="968" y="92" width="168" height="44" rx="12" fill="#313244"/><circle cx="990" cy="114" r="6" fill="#cba6f7"/><text class="c" x="1006" y="120">shared copies</text>
-    <text class="s" x="788" y="164">Never edited here. Drift shows up in status.</text>
+    <text class="s" x="788" y="164">Never edited here. sync lists what differs.</text>
   </g>
   <g>
     <rect x="760" y="214" width="400" height="146" rx="18" fill="#1e1e2e" stroke="#313244" stroke-width="2"/>
     <text class="t" x="788" y="248">PROJECT B</text>
     <rect x="788" y="266" width="168" height="44" rx="12" fill="#313244"/><circle cx="810" cy="288" r="6" fill="#b4befe"/><text class="c" x="826" y="294">kit copy</text>
     <rect x="968" y="266" width="168" height="44" rx="12" fill="#313244"/><circle cx="990" cy="288" r="6" fill="#cba6f7"/><text class="c" x="1006" y="294">shared copies</text>
-    <text class="s" x="788" y="338">Never edited here. Drift shows up in status.</text>
+    <text class="s" x="788" y="338">Never edited here. sync lists what differs.</text>
   </g>
 </svg>

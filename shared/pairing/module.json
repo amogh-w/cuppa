@@ -1,5 +1,6 @@
 {
   "summary": "One offer, three ways in: typed 6-digit code, QR, link. Per-phone keys, only hashes stored.",
+  "stack": ["rust", "web"],
   "files": ["pairing.rs", "pairroutes.rs", "pair-client.js", "pair-screen.html"],
   "requires": ["applog"]
 }

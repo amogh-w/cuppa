@@ -1,20 +1,25 @@
-# Bring a new project into the harness
+# Start a project, or move an older one
 
-1. Create the project (Rust crate with `src/lib.rs` plus `src/main.rs`, a `web` folder for the PWA).
-2. Scaffold the gates: `node <cuppa repo>\scripts\harness.mjs init <project-dir> --id <id>`.
-   This writes `scripts\check.ps1`, `.github\workflows\ci.yml`, `rustfmt.toml` and a `CLAUDE.md` skeleton, and never overwrites an existing file without `--force`.
-3. Add the project to `harness.json` in the plugin repo:
-   ```json
-   {
-     "id": "<id>", "name": "<Name>", "root": "C:/path/to/<dir>",
-     "kit": { "dir": "web/ui", "files": ["kit.css", "palette.css", "ui.js", "icons.mjs", "theme.js"] },
-     "modules": { "pairing": { "rs": "src", "js": "web" }, "dashboard": { "rs": "src", "js": "web", "html": "web" },
-                  "tray": { "rs": "src" }, "netguard": { "rs": "src" }, "applog": { "rs": "src" }, "phone-link": { "js": "web" } },
-     "check": "scripts/check.ps1"
-   }
+## Start a new project
+
+1. Pick its stacks: `rust`, `python`, `web`, or several (`rust,web` for a server with a web page).
+2. From the cuppa clone:
+
+   ```sh
+   node "$CUPPA_HOME/scripts/harness.mjs" init <project-dir> --id <id> --stack <a[,b]>
    ```
-   `theme.js` is the kit's theme script (flavor, accent, corner radius), with lavender as the default accent.
-4. Add `"regions": { "pair-screen.html": { "file": "web/index.html", "marker": "pair-screen" } }` to the project's entry and put `<!-- cuppa:pair-screen:start -->` and `<!-- cuppa:pair-screen:end -->` on two lines in the page, then run `harness.mjs sync --write`. Add `pub mod admin; pub mod applog; pub mod autostart; pub mod netguard; pub mod pairing; pub mod pairroutes; pub mod shell;`, `pub const PAIRING_COOKIE: &str = "<id>_key";` and `pub const APP_NAME: &str = "<Name>";` to `src/lib.rs`. Implement `pairroutes::PairHost` and `admin::AdminHost` for the app state (see an existing project's `src/lib.rs`), merge `pairroutes::routes()` and `admin::routes()` into the router and let the guard pass `pairroutes::PUBLIC_PATHS` and `admin::is_admin_path`. `main.rs` calls `shell::single_instance`, `shell::run_tray` and handles `--startup` and `--restarted` (copy an existing project's).
-5. Follow `shared/ui-kit/docs/setup.md` for the Tailwind build (`npm run build`), the page and the icons; UI design work goes through the `cuppa-ui` router.
-6. Add `tests/fixtures/protocol.json`, `tests/protocol.rs` and `tests/frontend_protocol.test.mjs`; copy them from an existing project and adapt the names and the page scan.
-7. `harness.mjs check <id>` must pass before the first commit.
+   ```powershell
+   node "$env:CUPPA_HOME\scripts\harness.mjs" init <project-dir> --id <id> --stack <a[,b]>
+   ```
+
+   It writes `CLAUDE.md` (pointing at the stack guides, the cuppa-ui router and the playbook), `README.md`, and each stack's starter files (`rustfmt.toml`, `pyproject.toml`). It never overwrites a file without `--force`, and it adds no check scripts or CI: what to run is advice in each stack's guide.
+3. Fill in the first lines of `CLAUDE.md` and `README.md` (what the project is). The README follows `readme.md` in this folder.
+4. Only if it takes shared code (modules or the UI kit): add it to `harness.json` in the clone (`root`, `kit`, `modules`) and run `harness.mjs sync --write`. A phone-driven app: the playbook's `phone-remote-apps.md` has the module list and the wiring.
+
+## Move an older project
+
+Projects started before cuppa 0.10 have a `CLAUDE.md` written for the old Rust-only template, which points at `harness.mjs status`, `check` and the UI lint, and often a `scripts/check.ps1` and CI.
+
+1. Rewrite its `CLAUDE.md` from `templates/CLAUDE.md`, keeping its own sections (what it is, its shared files, its protocol and security notes).
+2. Its `check.ps1` and CI belong to the project: keep them, change them or delete them as the owner prefers. If `check.ps1` calls `harness.mjs lint`, delete that step; `lint` only prints a notice now.
+3. A leftover `ui` or `check` field in its `harness.json` entry is ignored.

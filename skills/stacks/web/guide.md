@@ -1,10 +1,28 @@
-# Web front end
+# Web
 
-Facts about phone-first PWA pages and the React/Vite/Tailwind stack. Design, motion and accessibility questions go through the `cuppa-ui` router to the design skills; the UI kit is documented in `shared/ui-kit/docs`. Neither is repeated here. Entries use `entry-template.md`, newest first.
+How to build web front ends (React, Vite, Tailwind, PWA pages), and what earlier projects learned. Advice, not rules. Design, motion and accessibility go through the `cuppa-ui` router to the design skills; the shared Tailwind UI kit is `shared/ui-kit` (docs in `shared/ui-kit/docs`).
+
+## Setup
+
+- A React app: Vite with React and TypeScript (`npm create vite@latest`). Tailwind v4 through `@tailwindcss/vite`.
+- A page served by another program (a Rust or Python server): no framework; the UI kit's `init.mjs`, the Tailwind CLI, and the built CSS and icons committed beside the page.
+- Everything the page needs is local: no CDN scripts, fonts or images.
+
+## Worth running before you ship
+
+```sh
+npm run build        # the build must pass
+npx tsc --noEmit     # TypeScript projects
+npm test             # if the project has tests (vitest)
+```
+
+Then load the page at phone size (390x844) in a light and a dark theme and watch the console for errors.
+
+## Entries
 
 ## One self-contained page, no CDN
 
-- **Detail:** Assemble the page from parts in the build step and embed it in the binary with `include_str!`; commit generated CSS and icon sprites, rebuild with `npm run build`, and never edit a generated file. Tailwind finds a class only if it appears whole in the markup or script. Build markup from kit classes; Tailwind utilities are for layout.
+- **Detail:** Assemble the page from parts in the build step and embed it in the binary with `include_str!`; commit generated CSS and icon sprites, rebuild with `npm run build`, and never edit a generated file. Tailwind finds a class only if it appears whole in the markup or script. With the UI kit, build markup from kit classes and keep Tailwind utilities for layout.
 
 ## Cache names come from a hash, not a hand-written version
 

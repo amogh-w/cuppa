@@ -1,15 +1,15 @@
 # New app from scratch
 
-Process rules and lessons for starting a project. Entries use `entry-template.md`, newest first. Topic files with more detail: `security.md`, `windows-and-rust.md`, `web-frontend.md`, `data-and-caching.md`, `dev-environment.md`. For a new UI, load the `cuppa-ui` skill first.
+Process rules and lessons for starting a project. Entries use `entry-template.md`, newest first. Topic files with more detail: `security.md`, `windows.md`, `phone-remote-apps.md`, `data-and-caching.md`, `dev-environment.md`. Read the `stacks` guides for the project's stacks first, and for a new UI load the `cuppa-ui` skill.
 
 ## Starting checklist
 
-1. Check `index.md` for an earlier solution to part of this.
+1. Pick the stacks and start it with `harness.mjs init --stack` (the `stacks` skill); check `index.md` for an earlier solution to part of this.
 2. Decide what will be shared with other apps before writing it (the `shared` skill, `references/new-module.md`).
-3. Set up the quality gate (format, lint, tests, same as CI) on day one, before features.
+3. On day one, decide what you will run before shipping (format, lint, tests; the stack guide lists them), before features.
 4. Write the project's `CLAUDE.md` early: commands, layout, rules, gotchas.
 5. Write the security rules before the first route (`security.md`).
-6. Decide cache and version stamps so stale output cannot survive a change (`data-and-caching.md`, `web-frontend.md`).
+6. Decide cache and version stamps so stale output cannot survive a change (`data-and-caching.md`, the web stack guide).
 
 ## Entries
 
@@ -31,4 +31,4 @@ Process rules and lessons for starting a project. Entries use `entry-template.md
 
 ## READMEs follow one shape
 
-- **Detail:** Same sections in the same order in every project (`skills/harness/references/readme.md`); shared sections use shared wording changed everywhere together. Update the protocol table and roadmap in the same change as the behavior.
+- **Detail:** Same sections in the same order in every project (the `stacks` skill's `references/readme.md`); shared sections use shared wording changed everywhere together. Update the protocol table and roadmap in the same change as the behavior.

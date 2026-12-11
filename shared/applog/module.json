@@ -1,4 +1,5 @@
 {
   "summary": "Rotating event log that never holds secrets.",
+  "stack": "rust",
   "files": ["applog.rs"]
 }

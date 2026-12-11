@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { KIT_MASTERS, inspect, init, kitVersion, loadProjects, moduleReport, readRegion, sharedModules, sync } from "../scripts/harness.mjs";
+import { KIT_MASTERS, inspect, init, kitVersion, loadProjects, moduleReport, readRegion, sharedModules, stackNames, sync } from "../scripts/harness.mjs";
 
 let dir, root, proj, project;
 
@@ -19,8 +19,11 @@ beforeEach(() => {
   proj = join(dir, "proj");
   for (const [name, rel] of Object.entries(KIT_MASTERS)) put(join(root, rel), `/* palette v1.8.0 */ master ${name}\n`);
   put(join(root, "shared", "applog.rs"), "// master applog\n");
-  put(join(root, "shared", "rustfmt.toml"), "max_width = 120\n");
-  for (const f of ["check.ps1", "ci.yml", "CLAUDE.md", "README.md"]) put(join(root, "templates", f), `template ${f} for {{name}}\n`);
+  for (const f of ["CLAUDE.md", "README.md"]) put(join(root, "templates", f), `template ${f} for {{name}}\n`);
+  put(join(root, "skills", "stacks", "rust", "guide.md"), "# Rust\n\n## Entries\n");
+  put(join(root, "skills", "stacks", "rust", "files", "rustfmt.toml"), "max_width = 120\n");
+  put(join(root, "skills", "stacks", "web", "guide.md"), "# Web\n\n## Entries\n");
+  put(join(root, "skills", "stacks", "notes", "README.md"), "a folder without a guide is not a stack\n");
   project = {
     id: "p",
     name: "P",
@@ -79,18 +82,20 @@ test("a missing harness.json says how to create one", () => {
   assert.throws(() => loadProjects(join(dir, "nowhere")), /Copy harness\.example\.json to harness\.json/);
 });
 
-test("init scaffolds the gates, fills the name and never overwrites without force", () => {
+test("init writes the templates and the stacks' files, fills the name and never overwrites without force", () => {
   const out = join(dir, "new");
-  const first = init(out, "demo", { root });
+  const first = init(out, "demo", { root, stacks: ["rust"] });
   assert.ok(first.every((l) => l.startsWith("create")), first.join("\n"));
   assert.equal(readFileSync(join(out, "CLAUDE.md"), "utf8"), "template CLAUDE.md for demo\n");
   assert.equal(readFileSync(join(out, "rustfmt.toml"), "utf8"), "max_width = 120\n");
   assert.equal(readFileSync(join(out, "README.md"), "utf8"), "template README.md for demo\n");
   writeFileSync(join(out, "CLAUDE.md"), "mine\n");
-  const second = init(out, "demo", { root });
+  assert.equal(existsSync(join(out, "scripts", "check.ps1")), false, "init adds no check script");
+  assert.equal(existsSync(join(out, ".github")), false, "init adds no CI");
+  const second = init(out, "demo", { root, stacks: ["rust"] });
   assert.ok(second.every((l) => l.startsWith("skip")));
   assert.equal(readFileSync(join(out, "CLAUDE.md"), "utf8"), "mine\n");
-  init(out, "demo", { root, force: true });
+  init(out, "demo", { root, stacks: ["rust"], force: true });
   assert.equal(readFileSync(join(out, "CLAUDE.md"), "utf8"), "template CLAUDE.md for demo\n");
 });
 
@@ -120,10 +125,27 @@ test("a region is a shared snippet kept between marker comments in a project's o
   assert.equal(state(), "same");
 });
 
-test("init fills {{cuppa}} with the plugin's own folder", () => {
-  put(join(root, "templates", "CLAUDE.md"), "masters in {{cuppa}}\n");
-  init(join(dir, "new"), "n", { root });
-  assert.equal(readFileSync(join(dir, "new", "CLAUDE.md"), "utf8"), `masters in ${root}\n`);
+test("init fills {{cuppa}} with the plugin's own folder and {{stacks}} with the chosen stacks", () => {
+  put(join(root, "templates", "CLAUDE.md"), "masters in {{cuppa}}; built with {{stacks}}\n");
+  const made = init(join(dir, "new"), "n", { root, stacks: ["rust", "web"] });
+  assert.equal(readFileSync(join(dir, "new", "CLAUDE.md"), "utf8"), `masters in ${root}; built with rust, web\n`);
+  assert.ok(made.includes("create rustfmt.toml"), "a stack without files/ is fine next to one with");
+});
+
+test("init needs a known stack; a stack is a folder with a guide.md", () => {
+  assert.deepEqual(stackNames(root).sort(), ["rust", "web"]);
+  assert.throws(() => init(join(dir, "new"), "n", { root }), /needs --stack/);
+  assert.throws(() => init(join(dir, "new"), "n", { root, stacks: ["swift"] }), /no stack "swift"/);
+  assert.throws(() => init(join(dir, "new"), "n", { root, stacks: ["notes"] }), /no stack "notes"/);
+});
+
+test("modules report their stacks", () => {
+  mod("beta", ["b.rs", "b.js"], { stack: ["rust", "web"] });
+  mod("gamma", ["g.py"], { stack: "python" });
+  const mods = sharedModules(root);
+  assert.deepEqual(mods.beta.stack, ["rust", "web"]);
+  assert.deepEqual(mods.gamma.stack, ["python"]);
+  assert.match(moduleReport([], root).join("\n"), /stack: rust, web/);
 });
 
 const mod = (name, files, extra = {}) => {
@@ -137,7 +159,7 @@ test("a module is a folder with a module.json; nothing else lists it", () => {
   const mods = sharedModules(root);
   assert.deepEqual(Object.keys(mods).sort(), ["alpha", "beta"]);
   assert.deepEqual(mods.beta.requires, ["alpha"]);
-  assert.match(moduleReport([{ id: "p", modules: { alpha: { rs: "src", js: "web" } } }], root).join("\n"), /alpha .*\n.*files: a.rs, a.js\n.*used by: p/);
+  assert.match(moduleReport([{ id: "p", modules: { alpha: { rs: "src", js: "web" } } }], root).join("\n"), /alpha .*\n.*stack: any\n.*files: a.rs, a.js\n.*used by: p/);
 });
 
 test("a project takes a whole module with one folder per file type, and gets files added to it later", () => {

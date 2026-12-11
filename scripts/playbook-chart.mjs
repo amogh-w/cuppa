@@ -1,17 +1,28 @@
 // Regenerates docs/playbook.svg: playbook entries per topic (a single-series bar chart, dataviz skill style).
 //   node scripts/playbook-chart.mjs
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const dir = join(root, "skills", "playbook", "references");
+const stacks = join(root, "skills", "stacks");
 const skip = new Set(["Entries", "Method checklist", "Starting checklist"]);
+// Entries are the headings under "## Entries" when a file has one (guides keep setup sections above it), else every heading.
+const count = (t) => {
+  const i = t.search(/^## Entries$/m);
+  return [...(i >= 0 ? t.slice(i) : t).matchAll(/^## (.+)$/gm)].filter((m) => !skip.has(m[1].trim())).length;
+};
 const rows = [];
 for (const f of readdirSync(dir)) {
   if (["index.md", "entry-template.md"].includes(f)) continue;
   const t = readFileSync(join(dir, f), "utf8").replace(/\r\n/g, "\n");
-  const n = [...t.matchAll(/^## (.+)$/gm)].filter((m) => !skip.has(m[1].trim())).length;
-  rows.push({ name: t.match(/^# (.+)$/m)[1], n });
+  rows.push({ name: t.match(/^# (.+)$/m)[1], n: count(t) });
+}
+for (const s of readdirSync(stacks, { withFileTypes: true })) {
+  const f = join(stacks, s.name, "guide.md");
+  if (!s.isDirectory() || !existsSync(f)) continue;
+  const t = readFileSync(f, "utf8").replace(/\r\n/g, "\n");
+  rows.push({ name: `${t.match(/^# (.+)$/m)[1]} stack`, n: count(t) });
 }
 rows.sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
 const W = 1200, left = 250, right = 80, top = 86, step = 40, bar = 20, base = "#11111b";
@@ -29,11 +40,11 @@ rows.forEach((r, i) => {
     `<path d="${d}" fill="#cba6f7"/>` +
     `<text x="${x + w + 10}" y="${y + 15}" font-size="15" font-weight="600" fill="#cdd6f4">${r.n}</text></g>\n`;
 });
-const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Playbook entries per topic, ${total} in total. ${rows.map((r) => `${r.name} ${r.n}`).join(", ")}.">
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Learnings per playbook topic and stack guide, ${total} in total. ${rows.map((r) => `${r.name} ${r.n}`).join(", ")}.">
   <style>text{font-family:system-ui,Segoe UI,Helvetica,Arial,sans-serif}</style>
   <rect width="${W}" height="${H}" rx="20" fill="${base}"/>
   <text x="32" y="40" font-size="15" font-weight="600" fill="#a6adc8">PLAYBOOK</text>
-  <text x="32" y="64" font-size="22" font-weight="700" fill="#cdd6f4">${total} learnings across ${rows.length} topics</text>
+  <text x="32" y="64" font-size="22" font-weight="700" fill="#cdd6f4">${total} learnings across ${rows.length} topics and stacks</text>
   <line x1="${left}" y1="${top - 10}" x2="${left}" y2="${H - 28 + 10}" stroke="#313244" stroke-width="1"/>
 ${g}</svg>
 `;

@@ -1,6 +1,6 @@
-# Architecture
+# What is shared, and why
 
-Both projects are Windows daemons that serve a phone web app (PWA) and talk to it over one WebSocket.
+Most of the shared code so far came from phone remote apps: Windows programs that serve a phone web app (PWA) and talk to it over one WebSocket (the playbook's `phone-remote-apps.md`). Projects in other stacks take only what fits them; `harness modules` shows each module's stacks.
 
 ```
 phone (PWA)  --- HTTP + WebSocket, LAN, paired cookie --->  daemon (Rust, axum)
@@ -13,10 +13,10 @@ phone (PWA)  --- HTTP + WebSocket, LAN, paired cookie --->  daemon (Rust, axum)
 | Thing | Master | Why shared |
 |---|---|---|
 | UI kit (`kit.css`, `palette.css`, `ui.js`, `icons.mjs`, optional `theme.js`) | `shared/ui-kit` (`palette.css` from `skills/cuppa-ui/palettes/catppuccin`) | One look for every app |
-| Shared modules (pairing, dashboard, tray, sleep timer, network guard, phone link, event log, and more to come) | `shared/<module>/` | Features more than one app needs. One folder and `module.json` per module; `harness modules` is the catalog. See the `shared` skill |
-| `rustfmt.toml` | `shared/` | Width 120, `use_small_heuristics = "Max"` |
+| Shared modules (pairing, dashboard, tray, sleep timer, network guard, phone link, event log, and more to come) | `shared/<module>/` | Features more than one app needs. One folder and `module.json` per module, tagged with its stacks; `harness modules` is the catalog |
+| Stack starter files (`rustfmt.toml`, `pyproject.toml`) | `skills/stacks/<stack>/files` | Copied once by `init`, then the project's own |
 
-Each project sets only what differs: `PAIRING_COOKIE` and `APP_NAME` in `lib.rs`, the two trait impls (`PairHost`, `AdminHost`) on its state type, its tray icon bytes and the log folder.
+A phone remote app sets only what differs: `PAIRING_COOKIE` and `APP_NAME` in `lib.rs`, the two trait impls (`PairHost`, `AdminHost`) on its state type, its tray icon bytes and the log folder.
 
 ## Pairing, dashboard and tray
 
@@ -32,7 +32,6 @@ Every app loads the same `theme.js`, so flavor, accent (default lavender) and co
 - Error handling style, settings storage and CLI flags.
 - HTTPS: not used; the apps run on the user's LAN.
 
-## Guarantees the checks give
+## Keeping copies in step
 
-- `harness.mjs status` proves projects hold exact copies of the masters.
-- Each project's `check.ps1` proves fmt, clippy (warnings are errors), unit and integration tests, and that the phone page sends only messages the server accepts.
+`harness.mjs sync` lists any project copy that differs from its master, and `sync --write` copies the masters over. It is a report and a copy, never a gate: what a project runs before shipping is up to the project (the stack guides suggest what is worth running).

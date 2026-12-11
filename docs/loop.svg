@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" role="img" aria-label="The feedback loop: a project learns something, harness learn writes a playbook entry in the source repo, harness release bumps the version, you push to the git remote, and plugin update brings it to every install and every other project, which feed the next lesson back.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" role="img" aria-label="The feedback loop: a project learns something, harness learn writes a stack guide or playbook entry in the source repo, harness release bumps the version, you push to the git remote, and plugin update brings it to every install and every other project, which feed the next lesson back.">
   <defs>
     <marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L9 5 L1 9 z" fill="#b4befe"/></marker>
     <marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L9 5 L1 9 z" fill="#585b70"/></marker>
@@ -19,7 +19,7 @@
     <text class="h" x="94" y="120">A project</text><text class="s" x="68" y="152">learns something</text><text class="s" x="68" y="172">non-obvious</text>
     <rect x="282" y="88" width="168" height="104" rx="16" fill="#1e1e2e" stroke="#313244" stroke-width="2"/>
     <circle cx="308" cy="114" r="11" fill="#cba6f7"/><text class="n" x="308" y="119" text-anchor="middle">2</text>
-    <text class="h" x="328" y="120">Source repo</text><text class="s" x="302" y="152">a playbook entry,</text><text class="s" x="302" y="172">grouped by topic</text>
+    <text class="h" x="328" y="120">Source repo</text><text class="s" x="302" y="152">a stack guide or</text><text class="s" x="302" y="172">playbook entry</text>
     <rect x="516" y="88" width="168" height="104" rx="16" fill="#1e1e2e" stroke="#313244" stroke-width="2"/>
     <circle cx="542" cy="114" r="11" fill="#89b4fa"/><text class="n" x="542" y="119" text-anchor="middle">3</text>
     <text class="h" x="562" y="120">Release</text><text class="s" x="536" y="152">version bumped,</text><text class="s" x="536" y="172">tests, commit</text>

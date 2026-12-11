@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { KIT_MASTERS } from "../scripts/harness.mjs";
+import { KIT_MASTERS, sharedModules, stackNames } from "../scripts/harness.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -26,4 +26,24 @@ test("cuppa-ui is only a router: SKILL.md and palettes/", () => {
 
 test("every kit master exists", () => {
   for (const [name, rel] of Object.entries(KIT_MASTERS)) assert.ok(existsSync(join(root, rel)), `${name}: ${rel}`);
+});
+
+test("the four skills, and every stack has a guide with an Entries heading", () => {
+  assert.deepEqual(readdirSync(join(root, "skills")).sort(), ["cuppa-ui", "playbook", "shared", "stacks"]);
+  const stacks = stackNames(root);
+  assert.ok(["rust", "python", "web"].every((s) => stacks.includes(s)), stacks.join(", "));
+  for (const s of stacks) assert.match(readFileSync(join(root, "skills", "stacks", s, "guide.md"), "utf8"), /^## Entries$/m, s);
+});
+
+test("every shared module names the stacks it is for", () => {
+  const stacks = stackNames(root);
+  for (const m of Object.values(sharedModules(root))) {
+    assert.ok(m.stack.length, `${m.name}: add "stack" to module.json`);
+    for (const s of m.stack) assert.ok(stacks.includes(s), `${m.name}: unknown stack ${s}`);
+  }
+});
+
+test("nothing scaffolds or runs a check", () => {
+  assert.equal(existsSync(join(root, "templates", "check.ps1")), false);
+  assert.equal(existsSync(join(root, "templates", "ci.yml")), false);
 });

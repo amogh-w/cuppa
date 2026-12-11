@@ -1,56 +1,58 @@
 ---
 name: shared
-description: The shared code library, ready-made modules copied into every project that needs them (pairing, dashboard, tray, sleep timer, network guard, phone link, event log, the UI kit, and whatever gets added). Use when an app needs one of those features, when using or changing the Tailwind UI kit (`shared/ui-kit`), when changing a module's code, or when a feature turns up in a second app and should become a module. Triggers on "shared module", "shared code", "add a module", "pairing", "tray", "sleep timer", "netguard", "applog".
+description: The shared code library and the tool that copies it into projects. Ready-made modules (pairing, dashboard, tray, sleep timer, network guard, phone link, event log, the Tailwind UI kit, and whatever gets added), each tagged with the stacks it is for. Use when an app needs one of those features, when changing a module or the UI kit (`shared/ui-kit`), when a feature turns up in a second app and should become a module, or when syncing shared code into projects. Triggers on "shared module", "shared code", "add a module", "sync the projects", "sync the kit", "harness", "pairing", "tray", "sleep timer", "netguard", "applog".
 ---
 
-# cuppa shared modules
+# cuppa shared
 
-A module is a feature more than one app needs, written once and copied into each project. The list grows over time, so it is never written out in the docs: **the folders are the catalog.**
+A module is a feature more than one app needs, written once and copied into each project. The folders are the catalog:
 
+```sh
+node "$CUPPA_HOME/scripts/harness.mjs" modules      # what each does, its stacks, files, requirements, who uses it
 ```
-node <cuppa repo>\scripts\harness.mjs modules     # every module: what it does, its files, what it needs, who uses it
+```powershell
+node "$env:CUPPA_HOME\scripts\harness.mjs" modules
 ```
 
-**The UI kit** (`shared/ui-kit`: `kit.css`, `ui.js`, `theme.js`, icons, gallery) is the one folder without a `module.json`: projects take it through their `kit` section in `harness.json`, and its docs are in `shared/ui-kit/docs/` (start with `setup.md`). Its colours come from `skills/cuppa-ui/palettes/catppuccin/palette.css`.
+`<h>` below is that `node … harness.mjs` command. It guides and copies; it never fails a project.
 
-Copying modules into projects needs the source repo and `harness.json`; follow "Before you run anything" in the `harness` skill (`CUPPA_HOME`, a clone, a `harness.json`) before syncing.
+## Before you run anything
 
-## How a module is laid out
+Copying needs the source repo (the git checkout of cuppa), not the installed plugin:
+
+1. `CUPPA_HOME` is set and points at a folder with a `.git` and `scripts/harness.mjs`. If not, do not guess a path or clone silently: tell the user to `git clone https://github.com/amogh-w/cuppa` and set `CUPPA_HOME` (the README's Install section has both shells), then carry on.
+2. `harness.json` exists there. If not, copy `harness.example.json` and ask which projects to list. It is git-ignored; never commit project names or paths.
+
+## Layout
 
 ```
 shared/<module>/
-  module.json        { "summary": "...", "files": ["a.rs", "a.js"], "requires": ["other-module"] }
+  module.json        { "summary": "...", "stack": "rust" | ["rust", "web"], "files": ["a.rs", "a.js"], "requires": ["other"] }
   a.rs, a.js, ...    the masters
   a.test.mjs         tests for JS files, next to them
+shared/ui-kit/       the Tailwind UI kit (web stack): kit.css, ui.js, theme.js, icons, gallery; docs in docs/
 ```
 
-Dropping in a folder with a `module.json` adds a module. Nothing in the engine, the docs or `harness.json` lists modules, so no step of adding one touches them. `requires` names modules this one calls into; `status` reports a project that takes a module without its requirements.
+A folder with a `module.json` is a module; nothing else lists it. `stack` names folders in `skills/stacks`. `requires` names modules this one calls into. The UI kit has no `module.json`: projects take it through their `kit` section, and its `palette.css` comes from `skills/cuppa-ui/palettes/catppuccin/`.
 
-## Taking a module in a project
+## Taking shared code in a project
 
-In the project's entry in `harness.json`, name the module and give one folder per file type:
+In the project's entry in `harness.json`, name each module with one folder per file type, and the kit if it uses it:
 
 ```json
+"kit": { "dir": "web/ui", "files": ["kit.css", "palette.css", "ui.js", "icons.mjs", "theme.js"] },
 "modules": { "pairing": { "rs": "src", "js": "web", "html": "web" }, "tray": { "rs": "src" } }
 ```
 
-`sync --write` copies every file the module lists, so a file added to a module later arrives with the next sync. Older setups can still map single files with `"shared": { "a.rs": "src/a.rs" }`, and a snippet that lives inside a project's own page goes under `regions`.
-
-## The rules
-
-- **Masters live here, never in a project.** Edit `shared/<module>/`, then `sync --write`. Never edit a project's copy.
-- **A module names nothing from a project.** What differs goes behind a trait the app implements; constants the app supplies stay in the app.
-- **Rust masters** are formatted with `shared/rustfmt.toml`: `rustfmt --edition 2021 <file>`, otherwise projects' `cargo fmt --check` reports drift.
-- **Tests** for a module run in every project (Rust, in the same file against a mock) or here (`node --test "shared/*/*.test.mjs"`).
-- Behavior tied to one app's protocol or platform code stays in that app. Protocol enums are deliberately not shared.
+`<h> sync` lists what differs from the masters; `<h> sync --write` copies them (and writes the kit's `KIT_VERSION`). A file added to a module later arrives with the next sync. Single files can still be mapped with `"shared": { "a.rs": "src/a.rs" }`, and a snippet kept inside a project's own page goes under `regions` (between `<!-- cuppa:NAME:start -->` and `<!-- cuppa:NAME:end -->`).
 
 ## Working with it
 
-| To | Do |
-|---|---|
-| See what exists | `harness modules` |
-| Change a module | Edit `shared/<module>/`, run its tests, `sync --write`, then `check` |
-| Add a module | `references/new-module.md` |
-| Take a module in a project | Add it under `modules` in that project's `harness.json` entry, then `sync --write` |
+- **Masters live here, never in a project.** Edit `shared/<module>/` (or `shared/ui-kit`), run its tests, then `sync --write`. Never edit a project's copy or the plugin cache.
+- **A module names nothing from a project.** What differs goes behind a trait or a constant the app supplies. Protocol enums are deliberately not shared.
+- **Rust masters** are formatted with the rust stack's config: `rustfmt --edition 2021 --config-path skills/stacks/rust/files/rustfmt.toml <file>`, so they match projects' own formatting.
+- **Tests** for JS files run here (`node --test "shared/*/*.test.mjs"`); Rust tests live in the file and run in each project.
+- **After changing the kit:** `sync --write`, then rebuild each project's CSS (`npm run build`).
+- **Add a module:** `references/new-module.md`. **What is shared and why:** `references/architecture.md`.
 
-The engine that syncs and checks these is the `harness` skill. Lessons about *how* to build such a feature belong in the `playbook`; the module itself belongs here.
+Lessons about *how* to build such a feature belong in the stack guides or the `playbook`; the module itself belongs here.

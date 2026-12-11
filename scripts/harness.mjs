@@ -1,21 +1,18 @@
 #!/usr/bin/env node
-// The cuppa harness: keeps the vendored UI kit and the shared code identical in every project listed in
-// harness.json, runs each project's checks, and scaffolds new projects.
+// The cuppa harness: copies the UI kit and the shared code into the projects listed in harness.json, starts new
+// projects from the stack guides, and writes learnings back. It guides; it never fails a project (ADR 0004).
 //
-//   node harness.mjs status              report drift (exit 1 if anything differs)
-//   node harness.mjs sync [--write]      same report; with --write, copy the masters over and write KIT_VERSION
-//   node harness.mjs check [id]          run scripts/check.ps1 of every project (or one), then the plugin's own tests
-//   node harness.mjs modules             list the shared modules and which projects take them
-//   node harness.mjs init <dir> --id <id> [--force]   scaffold check script, CI, rustfmt.toml, CLAUDE.md and README.md
-//   node harness.mjs learn --topic <t> --title "<fact>" --detail "<text>" [--found ..] [--use ..] [--about ..]
-//                                        add a playbook entry (source repo only; --about is needed for a new topic)
+//   node harness.mjs sync [--write]      list what differs from the masters; with --write, copy them over and write KIT_VERSION
+//   node harness.mjs modules             list the shared modules, their stacks and which projects take them
+//   node harness.mjs init <dir> --id <id> --stack <a[,b]> [--force]   write CLAUDE.md, README.md and each stack's starter files
+//   node harness.mjs learn (--topic <t> | --stack <s>) --title "<fact>" --detail "<text>" [--found ..] [--use ..] [--about ..]
+//                                        add a playbook or stack-guide entry (source repo only; --about is needed for a new topic)
 //   node harness.mjs release [--bump patch|minor|major]   bump the plugin version so `/plugin update` picks up changes
 //
 // The masters are shared/ui-kit (the kit), skills/cuppa-ui/palettes (its palette) and shared/ (code). Both are found relative to this file, so
 // the script behaves the same from the source repo and from the plugin cache. Edit masters in the source repo.
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { spawnSync } from "node:child_process";
 import { dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { addEntry, bumpVersion, isSourceRepo } from "./playbook.mjs";
@@ -73,7 +70,8 @@ export function sharedModules(root = PLUGIN_ROOT) {
     const manifest = join(base, e.name, "module.json");
     if (!e.isDirectory() || !existsSync(manifest)) continue;
     const j = JSON.parse(readFileSync(manifest, "utf8"));
-    mods[e.name] = { name: e.name, dir: join(base, e.name), summary: j.summary ?? "", files: j.files ?? [], requires: j.requires ?? [] };
+    const stack = [j.stack ?? []].flat();
+    mods[e.name] = { name: e.name, dir: join(base, e.name), summary: j.summary ?? "", stack, files: j.files ?? [], requires: j.requires ?? [] };
   }
   return mods;
 }
@@ -125,7 +123,7 @@ export function inspect(project, root = PLUGIN_ROOT) {
   return items;
 }
 
-/** Report (and with `write`, repair) drift in every project. Returns { drift, lines }. */
+/** List (and with `write`, repair) what differs from the masters in every project. Returns { drift, lines }. */
 export function sync(projects, { write = false, root = PLUGIN_ROOT } = {}) {
   const lines = [];
   let drift = 0;
@@ -165,33 +163,28 @@ export function moduleReport(projects, root = PLUGIN_ROOT) {
     const users = projects.filter((p) => p.modules?.[m.name] || m.files.every((f) => p.shared?.[f] || p.regions?.[f])).map((p) => p.id);
     const needs = m.requires.length ? ` (needs ${m.requires.join(", ")})` : "";
     return `${m.name.padEnd(12)} ${m.summary}${needs}
+             stack: ${m.stack.join(", ") || "any"}
              files: ${m.files.join(", ")}
              used by: ${users.join(", ") || "no project yet"}`;
   });
 }
 
-/** Run each project's check script, then the plugin's own node tests. Returns the number of failures. */
-export function check(projects, only, root = PLUGIN_ROOT) {
-  let failures = 0;
-  for (const p of projects.filter((x) => !only || x.id === only)) {
-    console.log(`\n=== ${p.name} ===`);
-    const script = join(p.root, p.check ?? "scripts/check.ps1");
-    const r = spawnSync("powershell.exe", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script], { stdio: "inherit" });
-    if (r.status !== 0) failures++;
-  }
-  if (!only) {
-    console.log("\n=== cuppa plugin tests ===");
-    const r = spawnSync(process.execPath, ["--test", "tests/*.test.mjs", "shared/*/*.test.mjs"], { cwd: root, stdio: "inherit" });
-    if (r.status !== 0) failures++;
-  }
-  return failures;
+/** The stacks a project can be built with: the folders in skills/stacks that hold a guide.md. */
+export function stackNames(root = PLUGIN_ROOT) {
+  const base = join(root, "skills", "stacks");
+  if (!existsSync(base)) return [];
+  return readdirSync(base, { withFileTypes: true }).filter((e) => e.isDirectory() && existsSync(join(base, e.name, "guide.md"))).map((e) => e.name);
 }
 
-/** Copy templates/ into a new project, filling {{id}} and {{name}}. Never overwrites without `force`. */
-export function init(dir, id, { force = false, root = PLUGIN_ROOT } = {}) {
+/** Start a project: templates/ (CLAUDE.md, README.md) with {{id}}, {{name}}, {{cuppa}} and {{stacks}} filled, then each
+ *  stack's files/ folder. Never overwrites without `force`. */
+export function init(dir, id, { stacks = [], force = false, root = PLUGIN_ROOT } = {}) {
+  const known = stackNames(root);
+  if (!stacks.length) throw new Error(`init needs --stack (one or more of: ${known.join(", ")})`);
+  for (const s of stacks) if (!known.includes(s)) throw new Error(`no stack "${s}" (known: ${known.join(", ")})`);
   const made = [];
   // {{cuppa}} is the plugin's source repo, so a scaffolded CLAUDE.md points at the real masters.
-  const fill = (s) => s.replaceAll("{{id}}", id).replaceAll("{{name}}", id).replaceAll("{{cuppa}}", root);
+  const fill = (s) => s.replaceAll("{{id}}", id).replaceAll("{{name}}", id).replaceAll("{{cuppa}}", root).replaceAll("{{stacks}}", stacks.join(", "));
   const put = (rel, text) => {
     const dst = join(dir, rel);
     if (existsSync(dst) && !force) return made.push(`skip   ${rel} (exists, use --force)`);
@@ -199,10 +192,12 @@ export function init(dir, id, { force = false, root = PLUGIN_ROOT } = {}) {
     writeFileSync(dst, text);
     made.push(`create ${rel}`);
   };
-  const tpl = join(root, "templates");
-  const map = { "check.ps1": "scripts/check.ps1", "ci.yml": ".github/workflows/ci.yml", "CLAUDE.md": "CLAUDE.md", "README.md": "README.md" };
-  for (const [from, to] of Object.entries(map)) put(to, fill(readFileSync(join(tpl, from), "utf8")));
-  put("rustfmt.toml", readFileSync(join(root, "shared", "rustfmt.toml"), "utf8"));
+  for (const f of ["CLAUDE.md", "README.md"]) put(f, fill(readFileSync(join(root, "templates", f), "utf8")));
+  for (const s of stacks) {
+    const files = join(root, "skills", "stacks", s, "files");
+    if (!existsSync(files)) continue;
+    for (const f of readdirSync(files)) put(f, readFileSync(join(files, f), "utf8"));
+  }
   return made;
 }
 
@@ -212,15 +207,14 @@ function main(argv) {
   const value = (f) => (rest.includes(f) ? rest[rest.indexOf(f) + 1] : undefined);
   console.log(`cuppa harness (plugin root: ${PLUGIN_ROOT})`);
   switch (cmd) {
-    case "status":
     case "sync": {
-      const write = cmd === "sync" && flag("--write");
+      const write = flag("--write");
       const { drift, lines } = sync(loadProjects(), { write });
       lines.forEach((l) => console.log(l));
       console.log(
         drift ? (write ? `${drift} file(s) updated.` : `${drift} file(s) differ. Run: node harness.mjs sync --write`) : "Everything matches the masters.",
       );
-      return !write && drift ? 1 : 0;
+      return 0; // a report, never a gate
     }
     case "modules": {
       let projects = [];
@@ -231,14 +225,17 @@ function main(argv) {
     case "lint": // removed in 0.9.0; kept so older projects' check.ps1 still passes
       console.log("UI lint was removed: the design skills judge the UI now. Delete the UI lint step from scripts/check.ps1.");
       return 0;
-    case "check":
-      return check(loadProjects(), rest.find((a) => !a.startsWith("--"))) ? 1 : 0;
     case "init": {
-      const dir = rest.find((a) => !a.startsWith("--") && a !== value("--id"));
+      const dir = rest.find((a) => !a.startsWith("--") && a !== value("--id") && a !== value("--stack"));
       const id = value("--id");
-      if (!dir || !id) return console.error("usage: harness.mjs init <dir> --id <id> [--force]") ?? 2;
-      init(resolve(dir), id, { force: flag("--force") }).forEach((l) => console.log(l));
-      console.log(`Next: add "${id}" to harness.json (see skills/harness/references/new-project.md), then run status.`);
+      const stacks = (value("--stack") ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+      if (!dir || !id) return console.error("usage: harness.mjs init <dir> --id <id> --stack <a[,b]> [--force]") ?? 2;
+      try {
+        init(resolve(dir), id, { stacks, force: flag("--force") }).forEach((l) => console.log(l));
+      } catch (e) {
+        return console.error(e.message) ?? 2;
+      }
+      console.log(`Next: if it takes shared code, add "${id}" to harness.json (see skills/stacks/references/new-project.md), then run sync.`);
       return 0;
     }
     case "learn": {
@@ -248,7 +245,7 @@ function main(argv) {
       }
       try {
         const { file, created } = addEntry(PLUGIN_ROOT, {
-          topic: value("--topic"), title: value("--title"), found: value("--found"),
+          topic: value("--topic"), stack: value("--stack"), title: value("--title"), found: value("--found"),
           detail: value("--detail"), use: value("--use"), about: value("--about"),
         });
         console.log(`${created ? "created" : "added to"} ${file}`);
@@ -256,7 +253,7 @@ function main(argv) {
         return 0;
       } catch (e) {
         console.error(e.message);
-        console.error('usage: harness.mjs learn --topic <topic> --title "<fact>" --detail "<text>" [--found "<how>"] [--use "<when>"] [--about "<index line, new topics only>"]');
+        console.error('usage: harness.mjs learn (--topic <topic> | --stack <stack>) --title "<fact>" --detail "<text>" [--found "<how>"] [--use "<when>"] [--about "<index line, new topics only>"]');
         return 2;
       }
     }
@@ -264,11 +261,11 @@ function main(argv) {
       if (!isSourceRepo(PLUGIN_ROOT)) return console.error("release works only in the plugin's source repo (a git checkout).") ?? 2;
       const { from, to } = bumpVersion(PLUGIN_ROOT, value("--bump") ?? "patch");
       console.log(`version ${from} -> ${to} in .claude-plugin/plugin.json`);
-      console.log("Next: run the tests, commit, push, then `/plugin update cuppa@cuppa` in every place the plugin is installed.");
+      console.log("Next: commit, push, then `/plugin update cuppa@cuppa` in every place the plugin is installed.");
       return 0;
     }
     default:
-      console.error("usage: harness.mjs status | sync [--write] | modules | check [id] | init <dir> --id <id> [--force] | learn --topic ... | release [--bump patch|minor|major]");
+      console.error("usage: harness.mjs sync [--write] | modules | init <dir> --id <id> --stack <a[,b]> [--force] | learn (--topic|--stack) ... | release [--bump patch|minor|major]");
       return 2;
   }
 }

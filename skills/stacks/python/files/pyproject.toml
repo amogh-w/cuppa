@@ -1,0 +1,10 @@
+# Starter settings from cuppa's python stack. Merge into the project's own pyproject.toml if it has one.
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

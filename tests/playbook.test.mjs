@@ -56,7 +56,21 @@ test("a new topic needs --about, creates the file and an index row after the top
 });
 
 test("missing fields are refused", () => {
-  assert.throws(() => addEntry(root, { topic: "security", title: "T" }), /needs a topic/);
+  assert.throws(() => addEntry(root, { topic: "security", title: "T" }), /either a topic or a stack/);
+  assert.throws(() => addEntry(root, { title: "T", detail: "d" }), /either a topic or a stack/);
+  assert.throws(() => addEntry(root, { topic: "security", stack: "rust", title: "T", detail: "d" }), /either a topic or a stack/);
+});
+
+test("a stack entry goes under the guide's Entries heading, newest first", () => {
+  const guide = join(root, "skills", "stacks", "python", "guide.md");
+  mkdirSync(join(guide, ".."), { recursive: true });
+  writeFileSync(guide, "# Python\n\n## Setup\n\n- uv\n\n## Entries\n\n## Older\n\n- **Detail:** old\n");
+  const r = addEntry(root, { stack: "python", title: "Newer", detail: "new" });
+  assert.equal(r.file, guide);
+  const text = readFileSync(guide, "utf8");
+  assert.ok(text.indexOf("## Setup") < text.indexOf("## Newer") && text.indexOf("## Newer") < text.indexOf("## Older"));
+  assert.throws(() => addEntry(root, { stack: "python", title: "newer", detail: "x" }), /already exists in the python guide/);
+  assert.throws(() => addEntry(root, { stack: "swift", title: "T", detail: "d" }), /no stack "swift"/);
 });
 
 test("bumpVersion changes only the version", () => {

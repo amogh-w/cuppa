@@ -1,11 +1,11 @@
 ---
 name: playbook
-description: The user's accumulated build knowledge, kept so it never has to be rediscovered. Use at the start of any new app or tool, when reverse engineering an app, protocol, API or binary, when hitting a problem that may have been solved in an earlier project, and at the end of a piece of work to record what was learned. Triggers on "reverse engineer", "new project", "from scratch", "have I solved this before", "what did I learn", "add to the playbook", "capture learnings".
+description: The user's accumulated build knowledge that holds whatever the stack, kept so it never has to be rediscovered. Use at the start of any new app or tool, when reverse engineering an app, protocol, API or binary, when hitting a problem that may have been solved in an earlier project, and at the end of a piece of work to record what was learned. Triggers on "reverse engineer", "new project", "from scratch", "have I solved this before", "what did I learn", "add to the playbook", "capture learnings".
 ---
 
 # playbook
 
-Everything learned while building the user's apps lives here, so the next project starts from known ground. The other skills cover one area each (`cuppa-ui`: routing UI work and palettes, `shared`: code modules, `harness`: syncing and checks). This one covers the rest: how to approach work, and what turned out to be true.
+Everything learned while building the user's apps lives here, so the next project starts from known ground. The other skills cover one area each (`cuppa-ui`: routing UI work and palettes, `stacks`: how to build with Rust, Python or web, `shared`: code modules and syncing them). This one covers what holds whatever the stack: how to approach work, platforms, protocols, and what turned out to be true.
 
 ## Before starting work
 
@@ -21,12 +21,15 @@ Note anything non-obvious as it happens: a dead end and why, a tool that saved h
 
 When a task ends, when something non-obvious was learned mid-task, or when the user says "add to the playbook":
 
-1. Pick the topic in `references/index.md`. If none fits, make a new one.
+1. A lesson about one stack (Rust, Python, web) goes in that stack's guide: use `--stack <stack>` below instead of `--topic`. Otherwise pick the topic in `references/index.md`; if none fits, make a new one.
 2. Write the entry as a general fact about the technique or platform: what was true, how it was found out, when it applies (`references/entry-template.md`). Never name a project, a project path or a person, so the playbook works for any project, old or new.
 3. Add it with the harness, from any project:
 
+   ```sh
+   node "$CUPPA_HOME/scripts/harness.mjs" learn --topic "<topic>" --title "<fact>" --detail "<text>" --found "<how>" --use "<when>"
    ```
-   node <cuppa repo>\scripts\harness.mjs learn --topic "<topic>" --title "<fact>" --detail "<text>" --found "<how>" --use "<when>"
+   ```powershell
+   node "$env:CUPPA_HOME\scripts\harness.mjs" learn --topic "<topic>" --title "<fact>" --detail "<text>" --found "<how>" --use "<when>"
    ```
 
    A new topic also needs `--about "<one line for the index>"`. The command refuses duplicates and refuses to run from the plugin cache.
@@ -39,7 +42,7 @@ When a task ends, when something non-obvious was learned mid-task, or when the u
 A project's Claude session reads the plugin from the installed copy (`~/.claude/plugins/cache`), which is a snapshot. The source repo is the only place to write. The loop is:
 
 1. **Write** in the source repo with `learn` (above). `<cuppa repo>` is the git checkout of this plugin; set the environment variable `CUPPA_HOME` to it once. The harness script must be the one inside that checkout.
-2. **Release:** `node <cuppa repo>\scripts\harness.mjs release` bumps the version in `.claude-plugin/plugin.json` (`--bump minor` or `major` for bigger changes). Run the tests (`node --test "tests/*.test.mjs" "shared/*/*.test.mjs"`), then commit. Commit and push only when the user asks.
+2. **Release:** `harness.mjs release` (same path as above) bumps the version in `.claude-plugin/plugin.json` (`--bump minor` or `major` for bigger changes). Run the tests (`node --test "tests/*.test.mjs" "shared/*/*.test.mjs"`), then commit. Commit and push only when the user asks.
 3. **Publish:** push to the plugin's git remote. That is what makes it available to other machines and other people who installed it from the marketplace.
 4. **Pull:** run `/plugin update cuppa@cuppa` in each place the plugin is installed. Without the version bump Claude Code does not see a change. Until then a project keeps reading the old snapshot; to test an unreleased change use `claude --plugin-dir <cuppa repo>`.
 
@@ -55,4 +58,4 @@ Not worth recording: anything derivable by reading the project's code, step-by-s
 
 - `references/index.md`: the table of contents. Keep one line per topic.
 - `references/entry-template.md`: the shape of an entry.
-- `references/<topic>.md`: one file per topic, newest entries first. Topics: new app, reverse engineering, security, Windows and Rust, Windows tools and installers, local AI and OCR, data and caching, web front end, themes and forks, dev environment.
+- `references/<topic>.md`: one file per topic, newest entries first. Topics: new app, reverse engineering, security, Windows, phone remote apps, local AI and OCR, data and caching, themes and forks, dev environment. Stack guides live in the `stacks` skill.

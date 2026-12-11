@@ -1,4 +1,5 @@
 {
   "summary": "Phone side: reconnect with backoff, silent-link detection.",
+  "stack": "web",
   "files": ["remote-client.js"]
 }

@@ -16,34 +16,42 @@ export function isSourceRepo(root) {
   return existsSync(join(root, ".git"));
 }
 
-/** Add an entry to a topic file, newest first. Creates the topic (and its index row) when it is new.
- *  Returns { file, created }. Throws on a missing field, a duplicate title, or a new topic without `about`. */
-export function addEntry(root, { topic, title, found, detail, use, about }) {
-  if (!topic || !title || !detail) throw new Error("learn needs a topic, a title and a detail");
-  const dir = join(root, "skills", "playbook", "references");
-  const name = slug(topic);
-  if (!name) throw new Error(`bad topic name: ${topic}`);
-  const file = join(dir, `${name}.md`);
-  const created = !existsSync(file);
-  let text;
-  if (created) {
-    if (!about) throw new Error(`"${name}" is a new topic: add --about "<one line for the index>"`);
-    mkdirSync(dir, { recursive: true });
-    text = `# ${topic.trim()}\n\n${about.trim()}. Entries use \`entry-template.md\`, newest first.\n\n## Entries\n`;
-    const indexFile = join(dir, "index.md");
-    const index = norm(readFileSync(indexFile, "utf8"));
-    const row = `| ${topic.trim()} | \`${name}.md\` | ${about.trim()} |`;
-    const lines = index.split("\n");
-    // Insert after the last table row that links to a topic file in this folder (before the pointer rows to other skills).
-    let at = -1;
-    lines.forEach((l, i) => { if (/^\| .* \| `[a-z0-9-]+\.md` \|/.test(l)) at = i; });
-    lines.splice(at < 0 ? lines.length : at + 1, 0, row);
-    writeFileSync(indexFile, lines.join("\n"));
-  } else {
+/** Add an entry, newest first, to a playbook topic (`topic`) or to a stack's guide (`stack`). Creates a new topic
+ *  (and its index row) when it does not exist yet. Returns { file, created }. Throws on a missing field, a duplicate
+ *  title, an unknown stack, or a new topic without `about`. */
+export function addEntry(root, { topic, stack, title, found, detail, use, about }) {
+  if ((!topic && !stack) || (topic && stack) || !title || !detail) throw new Error("learn needs a title, a detail and either a topic or a stack");
+  let file, name, created = false, text;
+  if (stack) {
+    name = slug(stack);
+    file = join(root, "skills", "stacks", name, "guide.md");
+    if (!existsSync(file)) throw new Error(`no stack "${stack}": stacks are the folders in skills/stacks with a guide.md`);
     text = norm(readFileSync(file, "utf8"));
+  } else {
+    const dir = join(root, "skills", "playbook", "references");
+    name = slug(topic);
+    if (!name) throw new Error(`bad topic name: ${topic}`);
+    file = join(dir, `${name}.md`);
+    created = !existsSync(file);
+    if (created) {
+      if (!about) throw new Error(`"${name}" is a new topic: add --about "<one line for the index>"`);
+      mkdirSync(dir, { recursive: true });
+      text = `# ${topic.trim()}\n\n${about.trim()}. Entries use \`entry-template.md\`, newest first.\n\n## Entries\n`;
+      const indexFile = join(dir, "index.md");
+      const index = norm(readFileSync(indexFile, "utf8"));
+      const row = `| ${topic.trim()} | \`${name}.md\` | ${about.trim()} |`;
+      const lines = index.split("\n");
+      // Insert after the last table row that links to a topic file in this folder (before the pointer rows to other skills).
+      let at = -1;
+      lines.forEach((l, i) => { if (/^\| .* \| `[a-z0-9-]+\.md` \|/.test(l)) at = i; });
+      lines.splice(at < 0 ? lines.length : at + 1, 0, row);
+      writeFileSync(indexFile, lines.join("\n"));
+    } else {
+      text = norm(readFileSync(file, "utf8"));
+    }
   }
   if (text.toLowerCase().includes(`## ${title.trim().toLowerCase()}\n`)) {
-    throw new Error(`an entry titled "${title}" already exists in ${name}.md: edit it instead`);
+    throw new Error(`an entry titled "${title}" already exists in ${stack ? `the ${name} guide` : `${name}.md`}: edit it instead`);
   }
   const entry =
     `## ${title.trim()}\n\n` +
