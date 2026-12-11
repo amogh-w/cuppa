@@ -1,6 +1,6 @@
 # cuppa
 
-The shared code and learnings behind the owner's apps: the cuppa-ui router, shared modules, the harness that syncs them, and the playbook.
+A guide for building the owner's apps in any stack: the cuppa-ui router, the stack guides, shared modules, and the playbook.
 
 ## Design
 
@@ -15,6 +15,20 @@ _Avoid_: UI skill, plugin
 **Priority**:
 The fixed order that settles which **Design skill** handles a request when more than one fits: Impeccable, then Emil, then Jakub.
 _Avoid_: ranking, star order
+
+## Building
+
+**Stack**:
+The language and tooling a project is built with (`rust`, `python`, `web`). A project can have several. Each **Stack** has a guide that says how to build with it and what was learned doing so.
+_Avoid_: language, framework, tech
+
+**Guide**:
+Advice Claude follows while building: what to do, in what order, what to run. cuppa only guides; it never gates or fails a project.
+_Avoid_: rule, check, gate, lint
+
+**Topic**:
+A playbook file of learnings that hold whatever the **Stack** (security, reverse engineering, Windows, phone remote apps). Learnings about one stack go in that stack's guide instead.
+_Avoid_: category, area
 
 ## Colour
 
