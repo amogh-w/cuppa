@@ -208,7 +208,7 @@ test("the repo git-ignores everything machine-specific, so learn, release and sy
   const ignored = (p) => { try { execFileSync("git", ["check-ignore", "-q", p], { cwd: repo }); return true; } catch { return false; } };
   for (const p of ["cuppa.json", "harness.json", "projects.local.json", "node_modules/x", ".env", ".claude/settings.local.json", "old-history.bundle", "run.log"]) assert.ok(ignored(p), `${p} should be ignored`);
   // What the loop is meant to commit must not be ignored.
-  for (const p of ["cuppa.example.json", ".claude-plugin/plugin.json", "skills/playbook/references/index.md", "docs/playbook.svg", "shared/tray/module.json"]) assert.ok(!ignored(p), `${p} must stay tracked`);
+  for (const p of ["cuppa.example.json", ".claude-plugin/plugin.json", "skills/playbook/references/index.md", "docs/overview.svg", "shared/tray/module.json"]) assert.ok(!ignored(p), `${p} must stay tracked`);
 });
 
 test("the registry lists projects that use cuppa, one entry per folder, and feeds knownProjects", () => {

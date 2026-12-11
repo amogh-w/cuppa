@@ -31,7 +31,6 @@ node --test --test-name-pattern "<name>" tests/cuppa.test.mjs  # one test
 <h> learn --stack <s> --title "<fact>" --detail "<text>"   # an entry in a stack guide
 <h> learn --topic <t> --title "<fact>" --detail "<text>"   # a playbook entry (--found, --use; --about for a new topic)
 <h> release [--bump patch|minor|major]                     # bump the plugin version so /plugin update sees changes
-node scripts/playbook-chart.mjs  # regenerate docs/playbook.svg from the topic files
 ```
 
 `status` and `check` are gone. `lint` only prints a notice, so older projects whose own `check.ps1` calls it still pass. Before 0.12 the script was `harness.mjs` and its config `harness.json`: `scripts/harness.mjs` now just forwards to `cuppa.mjs`, and `cuppa.mjs` reads `harness.json` when there is no `cuppa.json`.
@@ -94,7 +93,7 @@ The loop:
 3. Publish. Commit and push when the user asks; nothing here commits or pushes on its own.
 4. Pull. `/plugin update cuppa@cuppa` in each place the plugin is installed.
 
-`templates/CLAUDE.md` gives projects made with `init` this instruction. Regenerate `docs/playbook.svg` with `node scripts/playbook-chart.mjs` after adding playbook entries.
+`templates/CLAUDE.md` gives projects made with `init` this instruction.
 
 ## Guides
 
@@ -116,5 +115,5 @@ The loop:
 - After changing shared code, run `sync --write`.
 - After changing the plugin: `release`, then commit and push when asked, then `/plugin update cuppa@cuppa`.
 - Run prose in docs, skills, READMEs and templates through the `humanizer` skill (file mode: code, commands, paths and link targets stay as they are).
-- `docs/*.svg` (hero, palette, architecture, loop) are hand-edited; only `playbook.svg` is generated. Check a changed SVG by rendering it (headless Chrome `--screenshot`) before committing.
+- `docs/overview.svg` (the README diagram) is hand-edited; update it when a skill or the learn loop changes. Check a changed SVG by rendering it (headless Chrome `--screenshot`) before committing.
 - Commands work on Windows (PowerShell), macOS and Linux; write both forms when a path or env var differs. `cuppa.json` is yours and not in the repo.

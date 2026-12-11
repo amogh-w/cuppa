@@ -1,71 +1,71 @@
-<p align="center"><img src="docs/hero.svg?v=0.13.0" alt="cuppa: a guide for every stack, UI routing, shared code and a playbook" width="100%"></p>
+# cuppa
 
-<p align="center">
-  <img alt="version" src="https://img.shields.io/badge/version-0.13.0-b4befe?style=flat-square&labelColor=1e1e2e">
-  <img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude%20Code-plugin-cba6f7?style=flat-square&labelColor=1e1e2e">
-  <img alt="Rust, Python, web" src="https://img.shields.io/badge/stacks-Rust%20%C2%B7%20Python%20%C2%B7%20web-89b4fa?style=flat-square&labelColor=1e1e2e">
-  <img alt="Catppuccin" src="https://img.shields.io/badge/Catppuccin-4%20flavors-a6e3a1?style=flat-square&labelColor=1e1e2e">
-  <img alt="any project" src="https://img.shields.io/badge/works%20with-any%20project-fab387?style=flat-square&labelColor=1e1e2e">
-</p>
+A Claude Code plugin that guides Claude through building apps in any stack and keeps what you learn along the way. You ask for something in plain words; cuppa sends UI work to the right design skill, points Claude at the guide for your stack, copies in code another app already has, and records what you learned so the next project starts from it. It never checks or fails your project: think of it as a bus driver, not a ticket checker.
 
-A Claude Code plugin that guides Claude through building apps in any stack and keeps what you learn along the way. Think of it as a bus driver, not a ticket checker: it takes Claude to the right instructions and never fails your project.
+<p align="center"><img src="docs/overview.svg" alt="How cuppa works: you ask Claude Code for something, and one of cuppa's four skills takes it. cuppa-ui hands UI work to Impeccable, then Emil, then Jakub, and holds the Catppuccin palette. stacks has the Rust, Python and web guides and starts projects. shared copies modules such as pairing, tray and the dashboard into projects. playbook holds learnings that apply to any stack. Lessons from your projects come back without project names." width="100%"></p>
 
-|  | **cuppa-ui** | **stacks** | **shared** | **playbook** |
-|---|---|---|---|---|
-| **What** | A router that hands UI work to the right design skill, plus colour palettes (Catppuccin first) | How to build with Rust, Python or web front ends: setup, what is worth running, and what earlier projects learned | A growing library of modules (pairing, tray, sleep timer and more), one folder each, written once and copied in | What you have learned that holds whatever the stack, by topic, written back from every project |
-| **Use it for** | Designing, reviewing, polishing or animating any UI; theming apps and tools | Starting a project or working in one; mixing stacks, like a Rust server with a web page | A feature a second app needs, so it is not written twice | Reverse engineering, security, Windows, or a problem you may have solved before |
-| **Skill** | `cuppa:cuppa-ui` | `cuppa:stacks` | `cuppa:shared` | `cuppa:playbook` |
+## Examples
 
-`cuppa-ui` holds no rules. It sends each request to one of three public design skills, trying Impeccable first, then Emil Kowalski's, then Jakub Krehel's ([how it picks](docs/cuppa-ui.md)). Those three, Matt Pocock's engineering skills and Humanizer (which cleans up the prose in every doc) install from the cuppa marketplace by link, and their code stays in their own repositories.
+Say these in Claude Code; it picks the skill. Commands in the right column are what runs underneath, from your cuppa clone (`node scripts/cuppa.mjs …`).
+
+### Design and UI (`cuppa-ui`)
+
+| You say | What happens |
+| --- | --- |
+| "Polish this settings screen" | Impeccable critiques and polishes it |
+| "Animate the sheet when it opens" | Emil's `animate` |
+| "Make dragging this card feel native on a phone" | Emil's `gestures` / `mobile-native` |
+| "The list jumps while it loads" | Emil's `fix-layout-shift` |
+| "Check keyboard focus and screen reader labels on this form" | Jakub's `better-accessibility` |
+| "Does this page hold up from phone to desktop?" | Jakub's `viewport-audit` |
+| "Review this branch's UI changes" | Jakub's `interface-review` |
+| "Theme my terminal with Catppuccin Mocha" | The Catppuccin palette guide |
+| "Build a new palette and check its contrast" | Jakub's `better-colors` |
+
+### Starting and building (`stacks`)
+
+| You say | What happens |
+| --- | --- |
+| "Start a Python CLI called notes" | `init ~/Projects/notes --id notes --stack python`: `CLAUDE.md`, `README.md`, `pyproject.toml` |
+| "Start a Rust server with a phone page" | `init … --stack rust,web`, then the Rust and web guides |
+| "What should I run before shipping this?" | The stack guide's list (for Rust: `cargo fmt --check`, `clippy`, `test`) |
+| "Move this older project onto cuppa" | `register <dir>` and a fresh `CLAUDE.md` from the template |
+
+### Shared code (`shared`)
+
+| You say | What happens |
+| --- | --- |
+| "Add pairing and the tray to this project" | The modules go into `cuppa.json`, then `sync --write` copies them in |
+| "Sync the projects" | `sync` lists what differs, `sync --write` copies the masters |
+| "Which shared modules are there?" | `modules`: each one's stacks, files and users |
+| "This sleep timer is in two apps now; make it a module" | The new-module recipe in the `shared` skill |
+
+### Learnings (`playbook`)
+
+| You say | What happens |
+| --- | --- |
+| "Have I solved this before?" | Claude reads the playbook topics and your stack's guide first |
+| "What did I learn about reverse engineering?" | The reverse engineering topic |
+| "Add this to the playbook" | `learn --topic …` or `learn --stack …`; refused if it names one of your projects |
+| "Which projects use cuppa?" | `projects`: the list in `projects.local.json`, which stays on your machine |
+| "Release the plugin" | `release` bumps the version so `/plugin update` picks it up |
+
+### Also installed with cuppa
+
+| You say | What happens |
+| --- | --- |
+| "Humanize the README" | Humanizer rewrites AI-sounding prose and keeps code and facts as they are |
+| "Grill me on this plan" | Matt Pocock's `grill-with-docs`, which writes a glossary and decision records as you go |
+| "Build this with TDD" | Matt Pocock's `tdd` |
 
 ## Install
 
-One command installs it from GitHub, or updates it if it is already installed. Claude Code for now.
-
 ```powershell
-# Windows (PowerShell)
-irm https://raw.githubusercontent.com/amogh-w/cuppa/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/amogh-w/cuppa/main/install.ps1 | iex      # Windows
 ```
 
 ```sh
-# macOS, Linux, WSL
-curl -fsSL https://raw.githubusercontent.com/amogh-w/cuppa/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/amogh-w/cuppa/main/install.sh | sh  # macOS, Linux, WSL
 ```
 
-The install also adds Impeccable, Emil, Jakub's interfaces, Matt Pocock's skills and Humanizer; pass `--no-extras` (`-NoExtras` on Windows) to skip them. Restart Claude Code and ask for what you want, such as "start a Python CLI", "polish this screen" or "what did I learn about reverse engineering?". Claude picks the skill.
-
-The install alone is enough for the cuppa-ui router, its palettes, the stack guides and reading the playbook. Starting projects from the templates, copying shared code into them and writing lessons back need a clone of the repo:
-
-```sh
-git clone https://github.com/amogh-w/cuppa
-```
-
-Then point the `CUPPA_HOME` environment variable at that folder. In PowerShell that is `[Environment]::SetEnvironmentVariable("CUPPA_HOME", "C:\path\to\cuppa", "User")`; in a shell, add `export CUPPA_HOME=~/cuppa` to your profile. If your projects take shared code, also copy `cuppa.example.json` to `cuppa.json` and list them there. Git ignores that file, so your project names and paths stay on your machine.
-
-Run the install command again to update. [docs/install.md](docs/install.md) covers every option, the outside plugins, uninstalling and troubleshooting.
-
-## Palettes
-
-Catppuccin is the first palette, with four flavors and lavender as the default accent. A new palette is a new folder.
-
-<p align="center"><img src="docs/palette.svg" alt="The Catppuccin flavors Latte, Frappe, Macchiato and Mocha, the accent colors, and the three surface layers" width="100%"></p>
-
-## How the pieces fit
-
-The repo holds the masters of the shared code, and projects that use it keep copies. `sync` lists what differs and `sync --write` copies the masters over, so always edit the master.
-
-<p align="center"><img src="docs/architecture.svg" alt="The cuppa repo holds the masters: the stack starter files, the shared code and the cuppa.mjs script. init copies starter files into a new project, and sync --write copies the shared code into every project that takes it." width="100%"></p>
-
-## Playbook
-
-Learnings are written as general facts with no project names, so any project can use them. The list of projects that use cuppa stays on your machine in a git-ignored file, and `learn` refuses an entry that names one of them. A lesson about one stack goes in that stack's guide and everything else goes in a playbook topic. Claude reads them before similar work and writes back whatever surprised it.
-
-<p align="center"><img src="docs/playbook.svg" alt="Bar chart of learnings per playbook topic and stack guide: 83 learnings across 12 topics and stacks, led by Windows with 14 and reverse engineering with 11" width="100%"></p>
-
-A project never edits the installed plugin. It writes into the source repo, and an update carries the change to every other install.
-
-<p align="center"><img src="docs/loop.svg" alt="The feedback loop: a project learns something, cuppa.mjs learn writes a stack guide or playbook entry in the source repo, cuppa.mjs release bumps the version, you push to the git remote, and plugin update brings it to every install and every other project, which feed the next lesson back." width="100%"></p>
-
-## Using it
-
-Ask Claude to start a project, sync shared code or add a lesson, and it runs the commands. They are all listed in [CLAUDE.md](CLAUDE.md).
+Restart Claude Code afterwards. Starting projects, syncing and writing learnings also need a clone with `CUPPA_HOME` pointing at it; [docs/install.md](docs/install.md) has the steps, every option and troubleshooting, and [CLAUDE.md](CLAUDE.md) lists every command.

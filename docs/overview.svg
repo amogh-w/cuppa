@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" role="img" aria-label="How cuppa works: you ask Claude Code for something, and one of cuppa's four skills takes it. cuppa-ui hands UI work to Impeccable, then Emil, then Jakub, and holds the Catppuccin palette. stacks has the Rust, Python and web guides and starts projects. shared copies modules such as pairing, tray and the dashboard into projects. playbook holds learnings that apply to any stack. Lessons from your projects come back to the stack guides and the playbook without project names. Humanizer and Matt Pocock's skills are installed too.">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L9 5 L1 9 z" fill="#b4befe"/></marker>
+    <marker id="arrg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L9 5 L1 9 z" fill="#a6e3a1"/></marker>
+  </defs>
+  <style>
+    text{font-family:system-ui,"Segoe UI",Helvetica,Arial,sans-serif}
+    .t{font-size:13px;font-weight:600;letter-spacing:.08em;fill:#a6adc8}
+    .h{font-size:18px;font-weight:700;fill:#cdd6f4}
+    .s{font-size:14px;fill:#a6adc8}
+    .c{font-size:16px;font-weight:600;fill:#cdd6f4}
+    .l{font-size:14px;font-weight:600;fill:#a6e3a1}
+    .f{font-size:14px;fill:#a6adc8}
+  </style>
+  <rect width="1200" height="560" rx="20" fill="#11111b"/>
+
+  <!-- you -->
+  <text class="t" x="40" y="74">YOU</text>
+  <rect x="40" y="196" width="220" height="110" rx="16" fill="#1e1e2e" stroke="#313244" stroke-width="2"/>
+  <text class="h" x="64" y="236">Ask Claude Code</text>
+  <text class="s" x="64" y="262">in plain words, in</text>
+  <text class="s" x="64" y="282">any project</text>
+  <path d="M262 251 H316" stroke="#b4befe" stroke-width="2.5" fill="none" marker-end="url(#arr)"/>
+
+  <!-- cuppa -->
+  <rect x="320" y="40" width="380" height="410" rx="18" fill="#1e1e2e" stroke="#313244" stroke-width="2"/>
+  <text class="t" x="348" y="74">CUPPA PICKS THE SKILL</text>
+
+  <rect x="344" y="96" width="332" height="70" rx="14" fill="#313244"/>
+  <circle cx="372" cy="131" r="7" fill="#b4befe"/>
+  <text class="h" x="392" y="126">cuppa-ui</text><text class="s" x="392" y="150">UI work and colours</text>
+
+  <rect x="344" y="182" width="332" height="70" rx="14" fill="#313244"/>
+  <circle cx="372" cy="217" r="7" fill="#cba6f7"/>
+  <text class="h" x="392" y="212">stacks</text><text class="s" x="392" y="236">how to build, and starting projects</text>
+
+  <rect x="344" y="268" width="332" height="70" rx="14" fill="#313244"/>
+  <circle cx="372" cy="303" r="7" fill="#89b4fa"/>
+  <text class="h" x="392" y="298">shared</text><text class="s" x="392" y="322">code more than one app needs</text>
+
+  <rect x="344" y="354" width="332" height="70" rx="14" fill="#313244"/>
+  <circle cx="372" cy="389" r="7" fill="#fab387"/>
+  <text class="h" x="392" y="384">playbook</text><text class="s" x="392" y="408">what you learned, for any stack</text>
+
+  <!-- arrows to destinations -->
+  <path d="M678 131 H754" stroke="#b4befe" stroke-width="2.5" fill="none" marker-end="url(#arr)"/>
+  <path d="M678 217 H754" stroke="#b4befe" stroke-width="2.5" fill="none" marker-end="url(#arr)"/>
+  <path d="M678 303 H754" stroke="#b4befe" stroke-width="2.5" fill="none" marker-end="url(#arr)"/>
+  <path d="M678 389 H754" stroke="#b4befe" stroke-width="2.5" fill="none" marker-end="url(#arr)"/>
+
+  <!-- destinations -->
+  <text class="t" x="760" y="74">WHERE IT GOES</text>
+  <rect x="760" y="96" width="400" height="70" rx="14" fill="#1e1e2e" stroke="#313244" stroke-width="2"/>
+  <text class="c" x="784" y="126">Impeccable → Emil → Jakub</text><text class="s" x="784" y="150">in that order · Catppuccin palette</text>
+
+  <rect x="760" y="182" width="400" height="70" rx="14" fill="#1e1e2e" stroke="#313244" stroke-width="2"/>
+  <text class="c" x="784" y="212">Rust · Python · web guides</text><text class="s" x="784" y="236">setup, what to run · init writes starter files</text>
+
+  <rect x="760" y="268" width="400" height="70" rx="14" fill="#1e1e2e" stroke="#313244" stroke-width="2"/>
+  <text class="c" x="784" y="298">pairing · tray · dashboard · …</text><text class="s" x="784" y="322">copied into projects with sync</text>
+
+  <rect x="760" y="354" width="400" height="70" rx="14" fill="#1e1e2e" stroke="#313244" stroke-width="2"/>
+  <text class="c" x="784" y="384">security · reverse engineering · …</text><text class="s" x="784" y="408">topics, read before similar work</text>
+
+  <!-- learn loop -->
+  <path d="M150 308 V490 H510 V456" stroke="#a6e3a1" stroke-width="2.5" stroke-dasharray="7 6" fill="none" marker-end="url(#arrg)"/>
+  <rect x="160" y="474" width="330" height="32" rx="16" fill="#11111b" stroke="#a6e3a1" stroke-width="1.5"/>
+  <text class="l" x="325" y="495" text-anchor="middle">learn: lessons return, project names don't</text>
+
+  <text class="f" x="40" y="538">Also installed: Humanizer (plain prose in every doc) and Matt Pocock's engineering skills (TDD, review, grilling).</text>
+</svg>
