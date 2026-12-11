@@ -1,5 +1,7 @@
 #!/bin/sh
 # Installs the cuppa plugin from GitHub, or updates it if it is already installed. macOS, Linux and WSL.
+# Also installs the outside plugins listed in cuppa's marketplace (Impeccable, Emil, Jakub's interfaces, Matt Pocock's
+# skills); their code comes from their own repositories.
 # Supports Claude Code for now. Run it again any time to update.
 #
 #   From a clone:  ./install.sh
@@ -12,6 +14,7 @@
 #   --reset               if a marketplace named "cuppa" exists but does not come from --repo (for example a local
 #                         folder), remove it and add the GitHub one. Without this the script only warns.
 #   --agent <name>        which assistant to install for. Only "claude" exists today.
+#   --no-extras           install cuppa only, not the outside plugins
 #   -h, --help            show this help
 set -eu
 
@@ -19,15 +22,15 @@ REPO="amogh-w/cuppa"
 SCOPE="user"
 RESET=0
 AGENT="claude"
+EXTRAS="impeccable emil interfaces mattpocock-skills"   # outside plugins listed in the cuppa marketplace
 NAME="cuppa"          # plugin and marketplace name
-ID="$NAME@$NAME"      # plugin@marketplace
 
 if [ -t 1 ]; then CYAN='\033[36m'; RED='\033[31m'; YELLOW='\033[33m'; OFF='\033[0m'; else CYAN=''; RED=''; YELLOW=''; OFF=''; fi
 say()  { printf "${CYAN}==> %s${OFF}\n" "$*"; }
 warn() { printf "${YELLOW}warning: %s${OFF}\n" "$*"; }
 fail() { printf "${RED}error: %s${OFF}\n" "$*" >&2; exit 1; }
 
-usage() { sed -n '2,15p' "$0" 2>/dev/null | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,18p' "$0" 2>/dev/null | sed 's/^# \{0,1\}//'; }
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -35,6 +38,7 @@ while [ $# -gt 0 ]; do
     --scope) [ $# -ge 2 ] || fail "--scope needs a value"; SCOPE="$2"; shift 2 ;;
     --agent) [ $# -ge 2 ] || fail "--agent needs a value"; AGENT="$2"; shift 2 ;;
     --reset) RESET=1; shift ;;
+    --no-extras) EXTRAS=""; shift ;;
     -h|--help) usage; exit 0 ;;
     *) fail "unknown option: $1 (try --help)" ;;
   esac
@@ -77,17 +81,23 @@ install_claude() {
     run plugin marketplace add "$REPO" --scope "$SCOPE"
   fi
 
-  # 2. The plugin: install it, or update it if it is already there.
-  if claude plugin list 2>&1 | grep -F "$ID" >/dev/null 2>&1; then
-    say "Updating $ID"
-    run plugin update "$ID"
-  else
-    say "Installing $ID"
-    run plugin install "$ID" --scope "$SCOPE"
-  fi
+  # 2. The plugins: install each, or update it if it is already there. One installed from another marketplace is
+  #    left alone so its skills do not load twice.
+  installed=$(claude plugin list 2>&1 || true)
+  for p in "$NAME" $EXTRAS; do
+    if printf '%s\n' "$installed" | grep -F "$p@$NAME" >/dev/null 2>&1; then
+      say "Updating $p@$NAME"
+      run plugin update "$p@$NAME"
+    elif printf '%s\n' "$installed" | grep -E "[[:space:]]$p@" >/dev/null 2>&1; then
+      warn "$p is already installed from another marketplace; skipping it."
+    else
+      say "Installing $p@$NAME"
+      run plugin install "$p@$NAME" --scope "$SCOPE"
+    fi
+  done
 
   say "Done. Restart Claude Code to load the new version."
-  claude plugin list 2>&1 | grep -F -A3 "$ID" || true
+  claude plugin list 2>&1 | grep -F -A3 "@$NAME" || true
 }
 
 case "$AGENT" in

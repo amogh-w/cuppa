@@ -8,6 +8,26 @@
       "name": "cuppa",
       "source": "./",
       "description": "cuppa-ui kit, a growing library of shared modules, a harness that syncs and checks them across your projects, and a playbook of learnings."
+    },
+    {
+      "name": "mattpocock-skills",
+      "source": { "source": "url", "url": "https://github.com/mattpocock/skills.git" },
+      "description": "Matt Pocock's engineering skills (grilling, spec/ticket flows, TDD, code review, domain modelling). Installed from upstream; not vendored."
+    },
+    {
+      "name": "impeccable",
+      "source": { "source": "git-subdir", "url": "https://github.com/pbakaus/impeccable.git", "path": "plugin" },
+      "description": "Impeccable: design critique, audit and polish, and the slop detector. cuppa-ui routes to it. Installed from upstream; not vendored."
+    },
+    {
+      "name": "emil",
+      "source": { "source": "url", "url": "https://github.com/emilkowalski/skills.git" },
+      "description": "Emil Kowalski's animation craft and review skills. cuppa-ui routes to it. Installed from upstream; not vendored."
+    },
+    {
+      "name": "interfaces",
+      "source": { "source": "url", "url": "https://github.com/jakubkrehel/skills.git" },
+      "description": "Jakub Krehel's interface details: accessibility, overlays, image edges, every viewport width. cuppa-ui routes to it. Installed from upstream; not vendored."
     }
   ]
 }

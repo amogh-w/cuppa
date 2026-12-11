@@ -1,6 +1,8 @@
 <#
 .SYNOPSIS
-  Installs the cuppa plugin from GitHub, or updates it if it is already installed.
+  Installs the cuppa plugin from GitHub, or updates it if it is already installed. Also installs the outside
+  plugins listed in cuppa's marketplace (Impeccable, Emil, Jakub's interfaces, Matt Pocock's skills); their code
+  comes from their own repositories.
 
 .DESCRIPTION
   Supports Claude Code for now. Run it again any time to update.
@@ -23,18 +25,22 @@
 
 .PARAMETER Agent
   Which assistant to install for. Only "claude" exists today.
+
+.PARAMETER NoExtras
+  Install cuppa only, not the outside plugins.
 #>
 [CmdletBinding()]
 param(
   [string]$Repo = "amogh-w/cuppa",
   [ValidateSet("user", "project", "local")][string]$Scope = "user",
   [switch]$Reset,
-  [ValidateSet("claude")][string]$Agent = "claude"
+  [ValidateSet("claude")][string]$Agent = "claude",
+  [switch]$NoExtras
 )
 
 $ErrorActionPreference = "Stop"
 $Name = "cuppa"                # plugin and marketplace name
-$Id = "$Name@$Name"            # plugin@marketplace
+$Extras = @("impeccable", "emil", "interfaces", "mattpocock-skills")   # outside plugins listed in the cuppa marketplace
 
 function Say($msg)  { Write-Host "==> $msg" -ForegroundColor Cyan }
 function Fail($msg) { Write-Host "error: $msg" -ForegroundColor Red; exit 1 }
@@ -84,19 +90,27 @@ function Install-Claude {
     Run-Claude plugin marketplace add $Repo --scope $Scope
   }
 
-  # 2. The plugin: install it, or update it if it is already there.
+  # 2. The plugins: install each, or update it if it is already there. One installed from another marketplace is
+  #    left alone so its skills do not load twice.
   $installed = Query-Claude plugin list
-  if ($installed -match [regex]::Escape($Id)) {
-    Say "Updating $Id"
-    Run-Claude plugin update $Id
-  }
-  else {
-    Say "Installing $Id"
-    Run-Claude plugin install $Id --scope $Scope
+  $plugins = @($Name) + $(if ($NoExtras) { @() } else { $Extras })
+  foreach ($p in $plugins) {
+    $id = "$p@$Name"
+    if ($installed -match [regex]::Escape($id)) {
+      Say "Updating $id"
+      Run-Claude plugin update $id
+    }
+    elseif ($installed -match "\s$([regex]::Escape($p))@") {
+      Write-Host "warning: $p is already installed from another marketplace; skipping it." -ForegroundColor Yellow
+    }
+    else {
+      Say "Installing $id"
+      Run-Claude plugin install $id --scope $Scope
+    }
   }
 
   Say "Done. Restart Claude Code to load the new version."
-  Write-Host (Query-Claude plugin list | Select-String -Context 0, 3 -Pattern ([regex]::Escape($Id)) | Out-String).Trim()
+  Write-Host (Query-Claude plugin list | Select-String -Context 0, 3 -Pattern ([regex]::Escape("@$Name")) | Out-String).Trim()
 }
 
 switch ($Agent) {
