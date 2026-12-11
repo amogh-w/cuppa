@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { KIT_MASTERS, inspect, init, kitVersion, loadProjects, moduleReport, readRegion, sharedModules, stackNames, sync } from "../scripts/harness.mjs";
+import { REGISTRY, inspect, init, knownProjects, loadProjects, loadRegistry, moduleReport, readRegion, registerProject, sharedModules, stackNames, sync } from "../scripts/cuppa.mjs";
 
 let dir, root, proj, project;
 
@@ -17,7 +17,7 @@ beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), "cuppa-test-"));
   root = join(dir, "plugin"); // a miniature plugin root with its own masters
   proj = join(dir, "proj");
-  for (const [name, rel] of Object.entries(KIT_MASTERS)) put(join(root, rel), `/* palette v1.8.0 */ master ${name}\n`);
+  put(join(root, "shared", "notes.md"), "// master notes\n");
   put(join(root, "shared", "applog.rs"), "// master applog\n");
   for (const f of ["CLAUDE.md", "README.md"]) put(join(root, "templates", f), `template ${f} for {{name}}\n`);
   put(join(root, "skills", "stacks", "rust", "guide.md"), "# Rust\n\n## Entries\n");
@@ -28,24 +28,27 @@ beforeEach(() => {
     id: "p",
     name: "P",
     root: proj,
-    kit: { dir: "ui", files: ["kit.css", "ui.js"] },
-    shared: { "applog.rs": "src/applog.rs" },
+    shared: { "applog.rs": "src/applog.rs", "notes.md": "docs/notes.md" },
   };
   mkdirSync(proj, { recursive: true });
 });
 afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
-test("missing files are reported, and --write creates them with a KIT_VERSION", () => {
+test("missing files are reported, and --write creates them", () => {
   const before = sync([project], { root });
-  assert.equal(before.drift, 3);
+  assert.equal(before.drift, 2);
   assert.ok(before.lines.every((l) => l.includes("(missing)")), before.lines.join("\n"));
-  assert.equal(existsSync(join(proj, "ui", "kit.css")), false, "a report alone writes nothing");
+  assert.equal(existsSync(join(proj, "docs", "notes.md")), false, "a report alone writes nothing");
 
   const done = sync([project], { root, write: true });
-  assert.equal(done.drift, 3);
+  assert.equal(done.drift, 2);
   assert.equal(readFileSync(join(proj, "src", "applog.rs"), "utf8"), "// master applog\n");
-  assert.equal(readFileSync(join(proj, "ui", "KIT_VERSION"), "utf8"), kitVersion(root));
   assert.equal(sync([project], { root }).drift, 0, "after a sync nothing differs");
+});
+
+test("a leftover kit section from before 0.13 is ignored", () => {
+  const old = { ...project, kit: { dir: "ui", files: ["kit.css", "ui.js"] } };
+  assert.deepEqual(inspect(old, root).map((i) => i.label).sort(), ["applog.rs", "notes.md"]);
 });
 
 test("an edited project copy counts as drift and is repaired", () => {
@@ -53,7 +56,7 @@ test("an edited project copy counts as drift and is repaired", () => {
   writeFileSync(join(proj, "src", "applog.rs"), "// edited in the project\n");
   const states = Object.fromEntries(inspect(project, root).map((i) => [i.label, i.state]));
   assert.equal(states["applog.rs"], "differs");
-  assert.equal(states["kit/kit.css"], "same");
+  assert.equal(states["notes.md"], "same");
   sync([project], { root, write: true });
   assert.equal(readFileSync(join(proj, "src", "applog.rs"), "utf8"), "// master applog\n");
 });
@@ -64,13 +67,6 @@ test("line endings alone are not drift", () => {
   assert.equal(sync([project], { root }).drift, 0);
 });
 
-test("the kit version changes when a kit master changes", () => {
-  const a = kitVersion(root);
-  writeFileSync(join(root, KIT_MASTERS["kit.css"]), "/* palette v1.8.0 */ changed\n");
-  assert.notEqual(kitVersion(root), a);
-  assert.match(a, /^cuppa-ui kit [0-9a-f]{12} \(catppuccin palette 1\.8\.0\)\n$/);
-});
-
 test("a missing project folder is an error, not a silent pass", () => {
   const gone = { ...project, root: join(dir, "nope") };
   const r = sync([gone], { root });
@@ -78,8 +74,12 @@ test("a missing project folder is an error, not a silent pass", () => {
   assert.match(r.lines[0], /project folder not found/);
 });
 
-test("a missing harness.json says how to create one", () => {
-  assert.throws(() => loadProjects(join(dir, "nowhere")), /Copy harness\.example\.json to harness\.json/);
+test("a missing cuppa.json says how to create one; an older harness.json still works", () => {
+  assert.throws(() => loadProjects(join(dir, "nowhere")), /Copy cuppa\.example\.json to cuppa\.json/);
+  put(join(dir, "old", "harness.json"), JSON.stringify({ projects: [{ id: "o", root: "x" }] }));
+  assert.equal(loadProjects(join(dir, "old"))[0].id, "o");
+  put(join(dir, "old", "cuppa.json"), JSON.stringify({ projects: [{ id: "n", root: "x" }] }));
+  assert.equal(loadProjects(join(dir, "old"))[0].id, "n", "cuppa.json wins");
 });
 
 test("init writes the templates and the stacks' files, fills the name and never overwrites without force", () => {
@@ -206,7 +206,21 @@ test("the repo git-ignores everything machine-specific, so learn, release and sy
   const { execFileSync } = await import("node:child_process");
   const repo = join(import.meta.dirname, "..");
   const ignored = (p) => { try { execFileSync("git", ["check-ignore", "-q", p], { cwd: repo }); return true; } catch { return false; } };
-  for (const p of ["harness.json", "node_modules/x", ".env", ".claude/settings.local.json", "old-history.bundle", "run.log"]) assert.ok(ignored(p), `${p} should be ignored`);
+  for (const p of ["cuppa.json", "harness.json", "projects.local.json", "node_modules/x", ".env", ".claude/settings.local.json", "old-history.bundle", "run.log"]) assert.ok(ignored(p), `${p} should be ignored`);
   // What the loop is meant to commit must not be ignored.
-  for (const p of ["harness.example.json", ".claude-plugin/plugin.json", "skills/playbook/references/index.md", "docs/playbook.svg", "shared/tray/module.json"]) assert.ok(!ignored(p), `${p} must stay tracked`);
+  for (const p of ["cuppa.example.json", ".claude-plugin/plugin.json", "skills/playbook/references/index.md", "docs/playbook.svg", "shared/tray/module.json"]) assert.ok(!ignored(p), `${p} must stay tracked`);
+});
+
+test("the registry lists projects that use cuppa, one entry per folder, and feeds knownProjects", () => {
+  assert.deepEqual(loadRegistry(root), []);
+  assert.equal(registerProject(root, { dir: join(dir, "app-one"), id: "app-one", stacks: ["rust"] }), "added");
+  assert.equal(registerProject(root, { dir: join(dir, "app-one"), id: "app-one", stacks: ["rust", "web"] }), "updated");
+  registerProject(root, { dir: join(dir, "Second") });
+  const list = loadRegistry(root);
+  assert.equal(list.length, 2);
+  assert.deepEqual(list[0].stacks, ["rust", "web"]);
+  assert.equal(list[1].id, "Second", "the id defaults to the folder name");
+  assert.ok(existsSync(join(root, REGISTRY)));
+  put(join(root, "cuppa.json"), JSON.stringify({ projects: [{ id: "synced", root: join(dir, "synced") }] }));
+  assert.deepEqual(knownProjects(root).map((p) => p.id), ["app-one", "Second", "synced"]);
 });

@@ -1,5 +1,5 @@
 //! The admin dashboard: a page and a small JSON API for the person at this PC. Shared by every project that uses it:
-//! edit it in the cuppa plugin repo (shared/) and run `harness.mjs sync --write`, never in a project copy.
+//! edit it in the cuppa plugin repo (shared/) and run `cuppa.mjs sync --write`, never in a project copy.
 //!
 //! Everything here answers only the PC itself: the peer address and the `Host` header must both be loopback (the
 //! second check stops DNS rebinding), and every change must come from the dashboard's own page: a matching

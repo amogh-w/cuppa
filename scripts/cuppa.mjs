@@ -1,54 +1,67 @@
 #!/usr/bin/env node
-// The cuppa harness: copies the UI kit and the shared code into the projects listed in harness.json, starts new
+// cuppa's command line: copies the shared code into the projects listed in cuppa.json, starts new
 // projects from the stack guides, and writes learnings back. It guides; it never fails a project (ADR 0004).
 //
-//   node harness.mjs sync [--write]      list what differs from the masters; with --write, copy them over and write KIT_VERSION
-//   node harness.mjs modules             list the shared modules, their stacks and which projects take them
-//   node harness.mjs init <dir> --id <id> --stack <a[,b]> [--force]   write CLAUDE.md, README.md and each stack's starter files
-//   node harness.mjs learn (--topic <t> | --stack <s>) --title "<fact>" --detail "<text>" [--found ..] [--use ..] [--about ..]
-//                                        add a playbook or stack-guide entry (source repo only; --about is needed for a new topic)
-//   node harness.mjs release [--bump patch|minor|major]   bump the plugin version so `/plugin update` picks up changes
+//   node cuppa.mjs sync [--write]      list what differs from the masters; with --write, copy them over
+//   node cuppa.mjs modules             list the shared modules, their stacks and which projects take them
+//   node cuppa.mjs init <dir> --id <id> --stack <a[,b]> [--force]   write CLAUDE.md, README.md and each stack's starter files
+//   node cuppa.mjs register <dir> [--id <id>] [--stack <a[,b]>]   add an existing project to projects.local.json
+//   node cuppa.mjs projects            list the projects on this machine that use cuppa (projects.local.json, git-ignored)
+//   node cuppa.mjs learn (--topic <t> | --stack <s>) --title "<fact>" --detail "<text>" [--found ..] [--use ..] [--about ..]
+//                                        add a playbook or stack-guide entry (source repo only; --about is needed for a new topic;
+//                                        refused if it names a registered project)
+//   node cuppa.mjs release [--bump patch|minor|major]   bump the plugin version so `/plugin update` picks up changes
 //
-// The masters are shared/ui-kit (the kit), skills/cuppa-ui/palettes (its palette) and shared/ (code). Both are found relative to this file, so
+// The masters are in shared/ (code) and skills/stacks/*/files (starter files), found relative to this file, so
 // the script behaves the same from the source repo and from the plugin cache. Edit masters in the source repo.
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { createHash } from "node:crypto";
-import { dirname, extname, join, resolve } from "node:path";
+import { basename, dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { addEntry, bumpVersion, isSourceRepo } from "./playbook.mjs";
+import { addEntry, bumpVersion, isSourceRepo, projectTerms } from "./playbook.mjs";
 
 const PLUGIN_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
-/** Where each kit file comes from, relative to the plugin root. Keys are the file names in a project's kit. */
-export const KIT_MASTERS = {
-  "kit.css": "shared/ui-kit/src/kit.css",
-  "palette.css": "skills/cuppa-ui/palettes/catppuccin/palette.css",
-  "ui.js": "shared/ui-kit/ui.js",
-  "icons.mjs": "shared/ui-kit/scripts/icons.mjs",
-  "theme.js": "shared/ui-kit/theme.js",
-};
-/** The files that define a kit version (theme.js is optional per project). */
-const KIT_CORE = ["kit.css", "palette.css", "ui.js", "icons.mjs"];
-
 // CRLF checkouts must not count as drift.
 const norm = (p) => readFileSync(p, "utf8").replace(/\r\n/g, "\n");
-const sha = (s) => createHash("sha256").update(s).digest("hex").slice(0, 12);
 
+/** The projects that take shared code, from cuppa.json (or harness.json, its name before 0.12). */
 export function loadProjects(root = PLUGIN_ROOT) {
-  const file = join(root, "harness.json");
-  if (!existsSync(file)) {
-    throw new Error(`No harness.json in ${root}. Copy harness.example.json to harness.json and list your projects.`);
+  const file = ["cuppa.json", "harness.json"].map((f) => join(root, f)).find(existsSync);
+  if (!file) {
+    throw new Error(`No cuppa.json in ${root}. Copy cuppa.example.json to cuppa.json and list your projects.`);
   }
   const projects = JSON.parse(readFileSync(file, "utf8")).projects;
   for (const p of projects) p.root = resolve(p.root);
   return projects;
 }
 
-export function kitVersion(root = PLUGIN_ROOT) {
-  const palette = norm(join(root, KIT_MASTERS["palette.css"])).match(/palette v([\d.]+)/i)?.[1] ?? "?";
-  const hash = sha(KIT_CORE.map((f) => norm(join(root, KIT_MASTERS[f]))).join("\n"));
-  return `cuppa-ui kit ${hash} (catppuccin palette ${palette})\n`;
+/** This machine's list of projects that use cuppa. It lives beside cuppa.json, is git-ignored, and only ever feeds
+ *  local commands (`projects`, and the check that keeps project names out of learnings). Returns [] when absent. */
+export const REGISTRY = "projects.local.json";
+export function loadRegistry(root = PLUGIN_ROOT) {
+  const file = join(root, REGISTRY);
+  return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")).projects ?? [] : [];
 }
+
+/** Add or update a project in the registry, keyed by its folder. Returns "added" or "updated". */
+export function registerProject(root, { dir, id, stacks = [] }) {
+  const projects = loadRegistry(root);
+  const abs = resolve(dir);
+  const entry = { id: id || basename(abs), root: abs, stacks, added: new Date().toISOString().slice(0, 10) };
+  const i = projects.findIndex((p) => resolve(p.root) === abs);
+  if (i >= 0) projects[i] = { ...projects[i], ...entry, added: projects[i].added ?? entry.added };
+  else projects.push(entry);
+  writeFileSync(join(root, REGISTRY), JSON.stringify({ projects }, null, 2) + "\n");
+  return i >= 0 ? "updated" : "added";
+}
+
+/** Every project this machine knows about (registry and cuppa.json), for keeping their names out of learnings. */
+export function knownProjects(root = PLUGIN_ROOT) {
+  let synced = [];
+  try { synced = loadProjects(root); } catch { /* no cuppa.json */ }
+  return [...loadRegistry(root), ...synced];
+}
+
 
 /** The text between `<!-- cuppa:NAME:start -->` and `<!-- cuppa:NAME:end -->` in a file, or null without markers. */
 export function readRegion(text, name) {
@@ -82,13 +95,10 @@ function sharedSource(mods, root, file) {
   return join(root, "shared", file);
 }
 
-/** Every file the harness manages in one project: { label, src, dst, state }. Regions are shared snippets kept
+/** Every file cuppa copies into one project: { label, src, dst, state }. Regions are shared snippets kept
  *  between marker comments inside a project's own file (a page that cannot include files at build time). */
 export function inspect(project, root = PLUGIN_ROOT) {
   const items = [];
-  for (const f of project.kit?.files ?? []) {
-    items.push({ label: `kit/${f}`, src: join(root, KIT_MASTERS[f]), dst: join(project.root, project.kit.dir, f) });
-  }
   const mods = sharedModules(root);
   // "modules": { "pairing": { "rs": "src", "js": "web" } } takes a whole module, one folder per file type, so a file
   // added to the module later arrives with the next sync. "shared" still maps single files to exact paths.
@@ -127,7 +137,6 @@ export function inspect(project, root = PLUGIN_ROOT) {
 export function sync(projects, { write = false, root = PLUGIN_ROOT } = {}) {
   const lines = [];
   let drift = 0;
-  const version = kitVersion(root);
   for (const project of projects) {
     if (!existsSync(project.root)) {
       lines.push(`error  ${project.name}: project folder not found: ${project.root}`);
@@ -151,7 +160,6 @@ export function sync(projects, { write = false, root = PLUGIN_ROOT } = {}) {
         copyFileSync(it.src, it.dst);
       }
     }
-    if (write && project.kit) writeFileSync(join(project.root, project.kit.dir, "KIT_VERSION"), version);
   }
   return { drift, lines };
 }
@@ -201,24 +209,24 @@ export function init(dir, id, { stacks = [], force = false, root = PLUGIN_ROOT }
   return made;
 }
 
-function main(argv) {
+export function main(argv) {
   const [cmd, ...rest] = argv;
   const flag = (f) => rest.includes(f);
   const value = (f) => (rest.includes(f) ? rest[rest.indexOf(f) + 1] : undefined);
-  console.log(`cuppa harness (plugin root: ${PLUGIN_ROOT})`);
+  console.log(`cuppa (plugin root: ${PLUGIN_ROOT})`);
   switch (cmd) {
     case "sync": {
       const write = flag("--write");
       const { drift, lines } = sync(loadProjects(), { write });
       lines.forEach((l) => console.log(l));
       console.log(
-        drift ? (write ? `${drift} file(s) updated.` : `${drift} file(s) differ. Run: node harness.mjs sync --write`) : "Everything matches the masters.",
+        drift ? (write ? `${drift} file(s) updated.` : `${drift} file(s) differ. Run: node cuppa.mjs sync --write`) : "Everything matches the masters.",
       );
       return 0; // a report, never a gate
     }
     case "modules": {
       let projects = [];
-      try { projects = loadProjects(); } catch { /* no harness.json: the catalog still prints */ }
+      try { projects = loadProjects(); } catch { /* no cuppa.json: the catalog still prints */ }
       moduleReport(projects).forEach((l) => console.log(l));
       return 0;
     }
@@ -229,31 +237,48 @@ function main(argv) {
       const dir = rest.find((a) => !a.startsWith("--") && a !== value("--id") && a !== value("--stack"));
       const id = value("--id");
       const stacks = (value("--stack") ?? "").split(",").map((x) => x.trim()).filter(Boolean);
-      if (!dir || !id) return console.error("usage: harness.mjs init <dir> --id <id> --stack <a[,b]> [--force]") ?? 2;
+      if (!dir || !id) return console.error("usage: cuppa.mjs init <dir> --id <id> --stack <a[,b]> [--force]") ?? 2;
       try {
         init(resolve(dir), id, { stacks, force: flag("--force") }).forEach((l) => console.log(l));
       } catch (e) {
         return console.error(e.message) ?? 2;
       }
-      console.log(`Next: if it takes shared code, add "${id}" to harness.json (see skills/stacks/references/new-project.md), then run sync.`);
+      if (isSourceRepo(PLUGIN_ROOT)) console.log(`${registerProject(PLUGIN_ROOT, { dir, id, stacks })} ${id} in ${REGISTRY} (git-ignored)`);
+      console.log(`Next: if it takes shared code, add "${id}" to cuppa.json (see skills/stacks/references/new-project.md), then run sync.`);
+      return 0;
+    }
+    case "register": {
+      const dir = rest.find((a) => !a.startsWith("--") && a !== value("--id") && a !== value("--stack"));
+      if (!dir) return console.error("usage: cuppa.mjs register <dir> [--id <id>] [--stack <a[,b]>]") ?? 2;
+      if (!isSourceRepo(PLUGIN_ROOT)) return console.error("register writes to the source repo's git-ignored projects.local.json; run it from the clone.") ?? 2;
+      const stacks = (value("--stack") ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+      const id = value("--id") || basename(resolve(dir));
+      console.log(`${registerProject(PLUGIN_ROOT, { dir, id, stacks })} ${id} in ${REGISTRY} (git-ignored)`);
+      return 0;
+    }
+    case "projects": {
+      const list = loadRegistry();
+      if (!list.length) console.log(`No projects in ${REGISTRY} yet. init adds new ones; register <dir> adds older ones.`);
+      for (const p of list) console.log(`${p.id.padEnd(20)} ${(p.stacks ?? []).join(",").padEnd(14)} ${p.root}`);
       return 0;
     }
     case "learn": {
       if (!isSourceRepo(PLUGIN_ROOT)) {
-        console.error("learn writes to the plugin's source repo, but this copy is not a git checkout (the plugin cache?). Run the harness from the source repo.");
+        console.error("learn writes to the plugin's source repo, but this copy is not a git checkout (the plugin cache?). Run cuppa.mjs from the source repo.");
         return 2;
       }
       try {
         const { file, created } = addEntry(PLUGIN_ROOT, {
           topic: value("--topic"), stack: value("--stack"), title: value("--title"), found: value("--found"),
           detail: value("--detail"), use: value("--use"), about: value("--about"),
+          avoid: projectTerms(knownProjects()),
         });
         console.log(`${created ? "created" : "added to"} ${file}`);
-        console.log("Next: when you are done adding, run `harness.mjs release`, commit, push, then `/plugin update cuppa@cuppa` wherever else it is used.");
+        console.log("Next: when you are done adding, run `cuppa.mjs release`, commit, push, then `/plugin update cuppa@cuppa` wherever else it is used.");
         return 0;
       } catch (e) {
         console.error(e.message);
-        console.error('usage: harness.mjs learn (--topic <topic> | --stack <stack>) --title "<fact>" --detail "<text>" [--found "<how>"] [--use "<when>"] [--about "<index line, new topics only>"]');
+        console.error('usage: cuppa.mjs learn (--topic <topic> | --stack <stack>) --title "<fact>" --detail "<text>" [--found "<how>"] [--use "<when>"] [--about "<index line, new topics only>"]');
         return 2;
       }
     }
@@ -265,7 +290,7 @@ function main(argv) {
       return 0;
     }
     default:
-      console.error("usage: harness.mjs sync [--write] | modules | init <dir> --id <id> --stack <a[,b]> [--force] | learn (--topic|--stack) ... | release [--bump patch|minor|major]");
+      console.error("usage: cuppa.mjs sync [--write] | modules | init <dir> --id <id> --stack <a[,b]> [--force] | register <dir> | projects | learn (--topic|--stack) ... | release [--bump patch|minor|major]");
       return 2;
   }
 }

@@ -1,5 +1,5 @@
 //! A tiny file log, shared by every project that uses it: edit it in the cuppa plugin
-//! repo (shared/) and run `harness.mjs sync --write`, never in a project copy.
+//! repo (shared/) and run `cuppa.mjs sync --write`, never in a project copy.
 //!
 //! Console output is lost in release builds that have no console, so
 //! events worth finding later go to a file as well. One line per event, UTC time, the file rotates at 512 KB and

@@ -16,11 +16,32 @@ export function isSourceRepo(root) {
   return existsSync(join(root, ".git"));
 }
 
+/** The words that would identify a project in an entry: its id, name, folder name and path. Short ids (under 4
+ *  characters) are skipped, since they match ordinary words. */
+export function projectTerms(projects) {
+  const terms = new Set();
+  for (const p of projects) {
+    for (const t of [p.id, p.name, p.root && p.root.split(/[\\/]/).filter(Boolean).pop()]) if (t && t.trim().length >= 4) terms.add(t.trim());
+    if (p.root) terms.add(p.root.replace(/\\/g, "/"));
+  }
+  return [...terms];
+}
+
+/** The first term that appears in the text as a whole word (or, for a path, anywhere), ignoring case. */
+export function mentions(text, terms) {
+  const t = text.replace(/\\/g, "/").toLowerCase();
+  const esc = (x) => x.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return terms.find((x) => (x.includes("/") ? t.includes(x.toLowerCase()) : new RegExp(`(^|[^a-z0-9])${esc(x)}([^a-z0-9]|$)`).test(t)));
+}
+
 /** Add an entry, newest first, to a playbook topic (`topic`) or to a stack's guide (`stack`). Creates a new topic
  *  (and its index row) when it does not exist yet. Returns { file, created }. Throws on a missing field, a duplicate
- *  title, an unknown stack, or a new topic without `about`. */
-export function addEntry(root, { topic, stack, title, found, detail, use, about }) {
+ *  title, an unknown stack, a new topic without `about`, or a mention of one of the `avoid` terms (project names). */
+export function addEntry(root, { topic, stack, title, found, detail, use, about, avoid = [] }) {
   if ((!topic && !stack) || (topic && stack) || !title || !detail) throw new Error("learn needs a title, a detail and either a topic or a stack");
+  // Learnings are shared through git; the projects they came from stay on this machine.
+  const hit = mentions([title, found, detail, use, about].filter(Boolean).join("\n"), avoid);
+  if (hit) throw new Error(`the entry mentions "${hit}", one of your projects: write it as a general fact without project names or paths`);
   let file, name, created = false, text;
   if (stack) {
     name = slug(stack);

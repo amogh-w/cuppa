@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { addEntry, bumpVersion, isSourceRepo, slug } from "../scripts/playbook.mjs";
+import { addEntry, bumpVersion, isSourceRepo, mentions, projectTerms, slug } from "../scripts/playbook.mjs";
 
 let root, refs;
 
@@ -86,4 +86,15 @@ test("slug and the source-repo check", () => {
   assert.equal(isSourceRepo(root), false);
   mkdirSync(join(root, ".git"));
   assert.equal(isSourceRepo(root), true);
+});
+
+test("an entry that names a registered project is refused; ordinary words are not", () => {
+  const avoid = projectTerms([{ id: "remote-desk", name: "Remote Desk", root: "C:\\Users\\me\\Projects\\RemoteDesk" }, { id: "tv" }]);
+  assert.ok(!avoid.includes("tv"), "ids under 4 characters would match ordinary words");
+  for (const detail of ["Fixed in remote-desk", "the Remote Desk build", "see C:/Users/me/Projects/RemoteDesk/src", "RemoteDesk had it"]) {
+    assert.throws(() => addEntry(root, { topic: "security", title: "T " + detail, detail, avoid }), /one of your projects/, detail);
+  }
+  assert.equal(mentions("a remote desktop session on tv", avoid), undefined);
+  addEntry(root, { topic: "security", title: "General fact", detail: "a remote desktop session", avoid });
+  assert.match(readFileSync(join(refs, "security.md"), "utf8"), /## General fact/);
 });

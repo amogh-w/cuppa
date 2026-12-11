@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { KIT_MASTERS, sharedModules, stackNames } from "../scripts/harness.mjs";
+import { sharedModules, stackNames } from "../scripts/cuppa.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -22,10 +22,6 @@ test("cuppa-ui is only a router: SKILL.md and palettes/", () => {
     const dir = join(root, "skills", "cuppa-ui", "palettes", name);
     assert.ok(existsSync(join(dir, "palette.css")) && existsSync(join(dir, "guide.md")), `${name}: needs palette.css and guide.md`);
   }
-});
-
-test("every kit master exists", () => {
-  for (const [name, rel] of Object.entries(KIT_MASTERS)) assert.ok(existsSync(join(root, rel)), `${name}: ${rel}`);
 });
 
 test("the four skills, and every stack has a guide with an Entries heading", () => {
@@ -46,4 +42,8 @@ test("every shared module names the stacks it is for", () => {
 test("nothing scaffolds or runs a check", () => {
   assert.equal(existsSync(join(root, "templates", "check.ps1")), false);
   assert.equal(existsSync(join(root, "templates", "ci.yml")), false);
+});
+
+test("there is no UI kit to sync: colours come from the palettes, components from the design skills", () => {
+  assert.equal(existsSync(join(root, "shared", "ui-kit")), false);
 });

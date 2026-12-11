@@ -1,5 +1,5 @@
 /* remote-client.js - the phone's one WebSocket link to the PC. Shared by every project that uses it:
-   edit it in the cuppa plugin repo (shared/) and run harness.mjs sync --write, never in a project copy.
+   edit it in the cuppa plugin repo (shared/) and run cuppa.mjs sync --write, never in a project copy.
 
    const link = RemoteLink({
      url: () => "ws://host/ws",          // string or function, read on every attempt

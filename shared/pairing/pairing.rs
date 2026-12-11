@@ -1,5 +1,5 @@
 //! Pairing: which phones may control this PC. Shared by every project that uses it: edit it in
-//! the cuppa plugin repo (shared/) and run `harness.mjs sync --write`, never in a project copy. Each crate
+//! the cuppa plugin repo (shared/) and run `cuppa.mjs sync --write`, never in a project copy. Each crate
 //! defines `PAIRING_COOKIE` in its `lib.rs`.
 //!
 //! The PC shows a one-time offer (a 6-digit code to type, a QR link and its token, valid for five minutes, usable once). A phone that

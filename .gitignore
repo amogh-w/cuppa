@@ -1,6 +1,9 @@
-# This machine's project list: absolute paths and project names. Never committed.
+# This machine's projects: which use cuppa (projects.local.json) and which take shared code (cuppa.json, or
+# harness.json from before 0.12). Names and absolute paths, so never committed.
+cuppa.json
 harness.json
 harness.local.json
+projects.local.json
 
 # Dependencies and build leftovers
 node_modules/
