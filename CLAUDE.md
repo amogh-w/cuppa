@@ -38,6 +38,10 @@ node --test --test-name-pattern "<name>" tests/cuppa.test.mjs  # one test
 
 `status` and `check` are gone. `lint` only prints a notice, so older projects whose own `check.ps1` calls it still pass. Before 0.12 the script was `harness.mjs` and its config `harness.json`: `scripts/harness.mjs` now just forwards to `cuppa.mjs`, and `cuppa.mjs` reads `harness.json` when there is no `cuppa.json`.
 
+## Slash commands (`commands/`)
+
+Each file in `commands/` is a slash command, `/cuppa:<file name>`, that hands its arguments to one skill or one `cuppa.mjs` command. `/cuppa:ask` routes anything to the right one and `/cuppa:help` lists them; both carry a fixed list of every command, and `tests/commands.test.mjs` fails if a command is missing from either, names a skill or plugin that doesn't exist, or runs a `cuppa.mjs` command that doesn't exist. A command never takes a skill's name, so `/cuppa:<skill>` keeps working. To add one: add the file, add it to `ask.md` and `help.md`, and add it to the README table.
+
 ## Setting up projects
 
 1. Install the plugin (below). For anything in the right column of the table below, also clone this repo and set `CUPPA_HOME`.
