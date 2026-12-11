@@ -1,5 +1,5 @@
 {
-  "_about": "Copy this file to harness.json (which is git-ignored) and list your own projects. root is the project folder (absolute). kit.dir is where the project keeps its copy of the cuppa-ui kit; kit.files picks which kit files it uses. modules (optional) takes whole shared modules (the folders in this repo's shared/; `harness modules` lists them): name the module and give one project folder per file type, for example \"pairing\": { \"rs\": \"src\", \"js\": \"web\" } (null skips a type). shared (optional) maps single files by exact path instead. check is the project's quality-gate script. ui (optional) configures `lint`: sources are the project's own markup, script and stylesheet files (never the vendored kit or generated css), icons is its icons.txt, prefix its storage-key prefix, themeRef the file that must load the kit's theme.js, legacyKeys old storage keys kept only so they can be migrated. regions (optional) maps a shared snippet to a project file that holds it between <!-- cuppa:NAME:start --> and <!-- cuppa:NAME:end --> comments.",
+  "_about": "Copy this file to harness.json (which is git-ignored) and list your own projects. root is the project folder (absolute). kit.dir is where the project keeps its copy of the UI kit (shared/ui-kit); kit.files picks which kit files it uses. modules (optional) takes whole shared modules (the folders in this repo's shared/; `harness modules` lists them): name the module and give one project folder per file type, for example \"pairing\": { \"rs\": \"src\", \"js\": \"web\" } (null skips a type). shared (optional) maps single files by exact path instead. check is the project's quality-gate script. regions (optional) maps a shared snippet to a project file that holds it between <!-- cuppa:NAME:start --> and <!-- cuppa:NAME:end --> comments.",
   "projects": [
     {
       "id": "my-app",
@@ -11,13 +11,7 @@
       },
       "modules": {},
       "shared": {},
-      "check": "scripts/check.ps1",
-      "ui": {
-        "sources": ["web/index.html", "web/app.js", "web/app.src.css"],
-        "icons": "web/ui/icons.txt",
-        "prefix": "app",
-        "themeRef": { "file": "web/index.html", "needle": "theme.js" }
-      }
+      "check": "scripts/check.ps1"
     }
   ]
 }

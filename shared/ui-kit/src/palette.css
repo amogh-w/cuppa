@@ -1,0 +1,2 @@
+/* Preview build only: points at the default palette. Projects get the real palette.css from skills/cuppa-ui/palettes/<name>/ via the harness. */
+@import "../../../skills/cuppa-ui/palettes/catppuccin/palette.css";

@@ -12,7 +12,7 @@ phone (PWA)  --- HTTP + WebSocket, LAN, paired cookie --->  daemon (Rust, axum)
 
 | Thing | Master | Why shared |
 |---|---|---|
-| cuppa-ui kit (`kit.css`, `palette.css`, `ui.js`, `icons.mjs`, optional `theme.js`) | `skills/cuppa-ui/assets` | One look for every app |
+| UI kit (`kit.css`, `palette.css`, `ui.js`, `icons.mjs`, optional `theme.js`) | `shared/ui-kit` (`palette.css` from `skills/cuppa-ui/palettes/catppuccin`) | One look for every app |
 | Shared modules (pairing, dashboard, tray, sleep timer, network guard, phone link, event log, and more to come) | `shared/<module>/` | Features more than one app needs. One folder and `module.json` per module; `harness modules` is the catalog. See the `shared` skill |
 | `rustfmt.toml` | `shared/` | Width 120, `use_small_heuristics = "Max"` |
 
@@ -35,5 +35,4 @@ Every app loads the same `theme.js`, so flavor, accent (default lavender) and co
 ## Guarantees the checks give
 
 - `harness.mjs status` proves projects hold exact copies of the masters.
-- `harness.mjs lint` proves each project's own markup, script and stylesheet follow the cuppa-ui rules: no hex or CDN, motion on the 150/200/260-500 ms scale with transform and opacity only, kit radii and type scale, icons that exist, no unescaped `innerHTML`, `theme.js` as the only theme implementation, `<app>_` storage keys. The scope is each project's `ui.sources` in `harness.json`; the vendored kit and generated css are not scanned.
 - Each project's `check.ps1` proves fmt, clippy (warnings are errors), unit and integration tests, and that the phone page sends only messages the server accepts.

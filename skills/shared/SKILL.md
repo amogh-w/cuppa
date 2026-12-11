@@ -1,6 +1,6 @@
 ---
 name: shared
-description: The shared code library, ready-made modules copied into every project that needs them (pairing, dashboard, tray, sleep timer, network guard, phone link, event log, and whatever gets added). Use when an app needs one of those features, when changing a module's code, or when a feature turns up in a second app and should become a module. Triggers on "shared module", "shared code", "add a module", "pairing", "tray", "sleep timer", "netguard", "applog".
+description: The shared code library, ready-made modules copied into every project that needs them (pairing, dashboard, tray, sleep timer, network guard, phone link, event log, the UI kit, and whatever gets added). Use when an app needs one of those features, when using or changing the Tailwind UI kit (`shared/ui-kit`), when changing a module's code, or when a feature turns up in a second app and should become a module. Triggers on "shared module", "shared code", "add a module", "pairing", "tray", "sleep timer", "netguard", "applog".
 ---
 
 # cuppa shared modules
@@ -10,6 +10,8 @@ A module is a feature more than one app needs, written once and copied into each
 ```
 node <cuppa repo>\scripts\harness.mjs modules     # every module: what it does, its files, what it needs, who uses it
 ```
+
+**The UI kit** (`shared/ui-kit`: `kit.css`, `ui.js`, `theme.js`, icons, gallery) is the one folder without a `module.json`: projects take it through their `kit` section in `harness.json`, and its docs are in `shared/ui-kit/docs/` (start with `setup.md`). Its colours come from `skills/cuppa-ui/palettes/catppuccin/palette.css`.
 
 Copying modules into projects needs the source repo and `harness.json`; follow "Before you run anything" in the `harness` skill (`CUPPA_HOME`, a clone, a `harness.json`) before syncing.
 

@@ -5,7 +5,7 @@ description: The user's accumulated build knowledge, kept so it never has to be 
 
 # playbook
 
-Everything learned while building the user's apps lives here, so the next project starts from known ground. The other skills cover one area each (`cuppa-ui`: look, `shared`: code modules, `harness`: syncing and checks). This one covers the rest: how to approach work, and what turned out to be true.
+Everything learned while building the user's apps lives here, so the next project starts from known ground. The other skills cover one area each (`cuppa-ui`: routing UI work and palettes, `shared`: code modules, `harness`: syncing and checks). This one covers the rest: how to approach work, and what turned out to be true.
 
 ## Before starting work
 

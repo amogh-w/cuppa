@@ -17,8 +17,7 @@ beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), "cuppa-test-"));
   root = join(dir, "plugin"); // a miniature plugin root with its own masters
   proj = join(dir, "proj");
-  const assets = join(root, "skills", "cuppa-ui", "assets");
-  for (const [name, rel] of Object.entries(KIT_MASTERS)) put(join(assets, rel), `/* palette v1.8.0 */ master ${name}\n`);
+  for (const [name, rel] of Object.entries(KIT_MASTERS)) put(join(root, rel), `/* palette v1.8.0 */ master ${name}\n`);
   put(join(root, "shared", "applog.rs"), "// master applog\n");
   put(join(root, "shared", "rustfmt.toml"), "max_width = 120\n");
   for (const f of ["check.ps1", "ci.yml", "CLAUDE.md", "README.md"]) put(join(root, "templates", f), `template ${f} for {{name}}\n`);
@@ -64,7 +63,7 @@ test("line endings alone are not drift", () => {
 
 test("the kit version changes when a kit master changes", () => {
   const a = kitVersion(root);
-  writeFileSync(join(root, "skills", "cuppa-ui", "assets", "src", "kit.css"), "/* palette v1.8.0 */ changed\n");
+  writeFileSync(join(root, KIT_MASTERS["kit.css"]), "/* palette v1.8.0 */ changed\n");
   assert.notEqual(kitVersion(root), a);
   assert.match(a, /^cuppa-ui kit [0-9a-f]{12} \(catppuccin palette 1\.8\.0\)\n$/);
 });

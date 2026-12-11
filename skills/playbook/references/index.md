@@ -14,6 +14,6 @@ One line per topic. Learnings are grouped by topic, not by project. Add a line w
 | Web front end | `web-frontend.md` | PWA pages, build output, class names, testing UI, React pitfalls |
 | Themes, templates and forks | `themes-and-forks.md` | Extending other people's code, upstream compatibility, theme development |
 | Dev environment | `dev-environment.md` | Running dev builds beside releases, hot reload, shells, plugin source |
-| Shared code and UI kit | `../../harness/SKILL.md`, `../../cuppa-ui/SKILL.md` | The harness and the cuppa-ui kit (own skills) |
+| Shared code, UI kit and UI routing | `../../harness/SKILL.md`, `../../cuppa-ui/SKILL.md` | The harness, the UI kit (`shared/ui-kit`) and the cuppa-ui router (own skills) |
 
 Topics not yet written down: add them as they come up (a platform, a protocol, a tool, a recurring failure).

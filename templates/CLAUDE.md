@@ -12,9 +12,8 @@ Fill in what this project does and how it is laid out.
 
 ## UI
 
-- All UI, design and animation work starts with the `cuppa:cuppa-ui` skill. It routes review, polish and animation to
-  Impeccable, Emil Kowalski's and Jakub Krehel's skills, and its rules (tokens, `references/motion.md`) win over theirs and
-  over Motion's skills. `harness.mjs lint` enforces the mechanical part.
+- All UI, design and animation work starts with the `cuppa:cuppa-ui` skill. It routes each request to Impeccable,
+  Emil Kowalski's or Jakub Krehel's skills, in that priority order, and points theme and colour work at its palettes.
 
 ## Shared with the other projects (do not edit here)
 

@@ -63,7 +63,7 @@ tests/      end-to-end tests
 ## Development
 
 ```powershell
-.\scripts\check.ps1     # fmt, clippy, tests, UI lint: same as CI
+.\scripts\check.ps1     # fmt, clippy, tests: same as CI
 ```
 
 See `CLAUDE.md` for contributor conventions.

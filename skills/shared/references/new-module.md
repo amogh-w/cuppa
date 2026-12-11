@@ -49,7 +49,7 @@ node <cuppa repo>\scripts\harness.mjs modules     # the new module is listed, wi
 
 ## 6. Check and record
 
-1. `<h> check` runs formatting, clippy, tests and the UI lint for both projects, then the plugin's tests.
+1. `<h> check` runs formatting, clippy and tests for both projects, then the plugin's tests.
 2. Add the files to the "Shared with the other projects" list in each project's `CLAUDE.md`. Do not add the module to any list in this repo: `module.json` is the catalog.
 3. If you changed how modules are read or mapped (`harness.mjs`), add a test in `tests/harness.test.mjs`.
 4. Bump `version` in `.claude-plugin/plugin.json` and run `/plugin update cuppa@cuppa` so the installed copy matches.

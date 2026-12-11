@@ -1,10 +1,10 @@
 # Installing cuppa
 
-cuppa is a Claude Code plugin with four skills: `cuppa-ui` (the UI kit), `shared` (shared code modules), `harness` (keeps projects in step) and `playbook` (learnings). How much you install depends on what you want.
+cuppa is a Claude Code plugin with four skills: `cuppa-ui` (routes UI work to the design skills, and holds palettes), `shared` (shared code modules, including the UI kit), `harness` (keeps projects in step) and `playbook` (learnings). How much you install depends on what you want.
 
 | You want | Do |
 | --- | --- |
-| The UI kit in one project, and reading the playbook | [1. Install the plugin](#1-install-the-plugin) |
+| The router, its palettes and the design skills, and reading the playbook | [1. Install the plugin](#1-install-the-plugin) |
 | Several projects kept in step, shared modules, writing to the playbook | 1, then [2. Clone the repo](#2-clone-the-repo-and-set-cuppa_home) and [3. List your projects](#3-list-your-projects) |
 | Design review, polish and animation help | 1, then [4. Add the design skills](#4-add-the-design-skills-optional) |
 
@@ -95,7 +95,6 @@ cp harness.example.json harness.json
 - `kit`: where the project keeps its copy of the kit (`dir`) and which kit files it uses (`files`).
 - `modules`: shared modules it takes, one folder per file type, for example `"pairing": { "rs": "src", "js": "web" }`. `node scripts/harness.mjs modules` lists what exists.
 - `check`: the project's quality script (usually `scripts/check.ps1`).
-- `ui` (for the lint): the project's own sources, its `icons.txt`, its storage-key prefix, and the file that loads `theme.js`.
 
 Then:
 
@@ -109,27 +108,25 @@ Or just ask Claude: "sync the projects", "check the projects".
 
 A new project: `node scripts/harness.mjs init <dir> --id <id>` writes `check.ps1`, CI, `rustfmt.toml`, `CLAUDE.md` and `README.md` (never overwriting without `--force`), then add it to `harness.json`.
 
-## 4. Add the design skills (optional)
+## 4. The design skills
 
-cuppa-ui is deliberately small. Review, polish, animation craft and accessibility come from three public skill sets, which cuppa-ui calls and referees. Install the ones you want; cuppa never installs them for you because they run third-party code.
+cuppa-ui is a router: the work is done by three public skill sets it hands requests to. They, and Matt Pocock's engineering skills (TDD, code review, grilling, spec and ticket flows), are listed in the `cuppa` marketplace by their upstream GitHub URL, so they install from it while their code stays upstream (nothing is copied into this repo). The install script installs all four; pass `--no-extras` (`-NoExtras` on Windows) to skip them. By hand:
 
 ```
-/plugin marketplace add pbakaus/impeccable
-/plugin install impeccable@impeccable
-
-/plugin marketplace add emilkowalski/skills
-/plugin install emil@emilkowalski
-
-/plugin marketplace add jakubkrehel/skills
-/plugin install interfaces@interfaces
+/plugin install impeccable@cuppa
+/plugin install emil@cuppa
+/plugin install interfaces@cuppa
+/plugin install mattpocock-skills@cuppa
 ```
+
+Remove one with `/plugin uninstall <name>@cuppa`. If one is already installed from its own marketplace, the script leaves it alone.
 
 - Scope: install at **user scope** (the default in the `/plugin` menu) so they work in every project, which is how the owner uses them. To keep one out of projects that do not use cuppa-ui, install it at project scope instead (`claude plugin install <name> --scope project`).
-- Impeccable: in each project run `/impeccable init`, then `/impeccable document`, so its `DESIGN.md` lists the kit's tokens. Leave its hooks off until you have run `npx impeccable detect src/` once by hand.
-- Jakub's set includes `better-colors`: do not use it with cuppa (the kit's colours are Catppuccin on purpose).
-- Check what you have with `/plugin list`; the full inventory of commands and skills is in `skills/cuppa-ui/references/skill-catalog.md`.
+- Impeccable: its design-detector hooks (session start, after every Edit or Write, and a deep pass at Stop) are on as soon as it is installed. In each project run `/impeccable init`, then `/impeccable document`, so its `DESIGN.md` holds the project's palette and the detector judges against it. cuppa-ui suggests this the first time it routes to Impeccable.
+- Jakub's `better-colors` is used only to create or check a palette.
+- Check what you have with `/plugin list`.
 
-What each one is for, and who wins when they disagree: [cuppa-ui guide](cuppa-ui.md#the-design-skills).
+Which one gets which job: [cuppa-ui guide](cuppa-ui.md#who-gets-the-job).
 
 ## Updating
 

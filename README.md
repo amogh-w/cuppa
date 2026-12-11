@@ -12,11 +12,11 @@ A Claude Code plugin for keeping any set of apps looking and behaving the same, 
 
 |  | **cuppa-ui** | **shared** | **harness** | **playbook** |
 |---|---|---|---|---|
-| **What** | A native-style UI kit on Tailwind v4 and Catppuccin, offline, no CDN and no webfonts | A growing library of modules (pairing, tray, sleep timer and more), one folder each, written once | Keeps your projects in step: copies the kit and the modules into each, reports drift, runs the checks | What you have learned, by topic, written back from every project so the next one starts from it |
-| **Use it for** | Any web app, dashboard or settings screen that should look consistent | A feature a second app needs, so it is not written twice | Any group of projects that share a look or code | Starting a project, reverse engineering something, or a problem you may have solved before |
+| **What** | A router that hands UI work to the right design skill, plus colour palettes (Catppuccin first) | A growing library of modules (pairing, tray, sleep timer, the UI kit and more), one folder each, written once | Keeps your projects in step: copies the kit and the modules into each, reports drift, runs the checks | What you have learned, by topic, written back from every project so the next one starts from it |
+| **Use it for** | Designing, reviewing, polishing or animating any UI; theming apps and tools | A feature a second app needs, so it is not written twice | Any group of projects that share a look or code | Starting a project, reverse engineering something, or a problem you may have solved before |
 | **Skill** | `cuppa:cuppa-ui` | `cuppa:shared` | `cuppa:harness` | `cuppa:playbook` |
 
-The kit stays small on purpose: tokens, base components and a theme switcher. The heavy lifting (critique, polish, animation, accessibility) is done by three public design skills, **Impeccable**, **Emil Kowalski's** and **Jakub Krehel's**, which `cuppa-ui` calls and referees; the kit's tokens outrank all of them (or, in a project that opts into colour-only mode, only its colours do). You install them yourself, at user scope. Everything they offer is listed in [skill-catalog.md](skills/cuppa-ui/references/skill-catalog.md). How to work with it: [docs/cuppa-ui.md](docs/cuppa-ui.md).
+`cuppa-ui` holds no rules. It routes each request to one of three public design skills, in priority order: **Impeccable**, then **Emil Kowalski's**, then **Jakub Krehel's**. Those three and Matt Pocock's engineering skills install from the cuppa marketplace by link; their code stays in their own repositories. How it routes: [docs/cuppa-ui.md](docs/cuppa-ui.md).
 
 ## Install
 
@@ -34,7 +34,7 @@ curl -fsSL https://raw.githubusercontent.com/amogh-w/cuppa/main/install.sh | sh
 
 Restart Claude Code, then ask for what you want. Claude picks the right skill on its own: "start a new app with the cuppa look", "what did I learn about reverse engineering?", "add pairing to this project".
 
-**What the install alone gives you.** The UI kit and the playbook (reading) work straight away. To keep several projects in step, add shared modules, or write lessons back, clone the repo once and tell Claude where it is:
+**What the install alone gives you.** The cuppa-ui router, its palettes and the playbook (reading) work straight away. To keep several projects in step, add shared modules, or write lessons back, clone the repo once and tell Claude where it is:
 
 ```sh
 git clone https://github.com/amogh-w/cuppa
@@ -54,7 +54,7 @@ One palette, four flavors, one default accent. Layers go page, then card, then c
 
 The repo holds the masters. Projects hold copies, and the harness reports any drift. Edit the master, sync, never the copy.
 
-<p align="center"><img src="docs/architecture.svg" alt="The cuppa repo holds the masters: the cuppa-ui kit, the shared code and the harness. sync --write copies the kit and the shared code into every project, and status reports any drift." width="100%"></p>
+<p align="center"><img src="docs/architecture.svg" alt="The cuppa repo holds the masters: the UI kit, the shared code and the harness. sync --write copies the kit and the shared code into every project, and status reports any drift." width="100%"></p>
 
 ## Playbook
 

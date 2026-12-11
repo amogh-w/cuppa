@@ -7,7 +7,8 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const assets = join(here, "..", "assets");
+const kit = join(here, "..");
+const palette = join(here, "..", "..", "..", "skills", "cuppa-ui", "palettes", "catppuccin", "palette.css");
 const args = process.argv.slice(2);
 const flag = (f, d) => (args.includes(f) ? args[args.indexOf(f) + 1] : d);
 const target = resolve(args.find((a) => !a.startsWith("--") && args[args.indexOf(a) - 1] !== "--ui") || ".");
@@ -16,19 +17,19 @@ const force = args.includes("--force");
 const dest = join(target, ui);
 
 const files = [
-  ["src/kit.css", "kit.css"],
-  ["src/palette.css", "palette.css"],
-  ["theme.js", "theme.js"],
-  ["ui.js", "ui.js"],
-  ["scripts/icons.mjs", "icons.mjs"],
-  ["icons.txt", "icons.txt"],
+  [join(kit, "src/kit.css"), "kit.css"],
+  [palette, "palette.css"],
+  [join(kit, "theme.js"), "theme.js"],
+  [join(kit, "ui.js"), "ui.js"],
+  [join(kit, "scripts/icons.mjs"), "icons.mjs"],
+  [join(kit, "icons.txt"), "icons.txt"],
 ];
 
 mkdirSync(dest, { recursive: true });
 for (const [from, to] of files) {
   const out = join(dest, to);
   if (existsSync(out) && !force) { console.log(`skip   ${join(ui, to)} (exists, use --force to overwrite)`); continue; }
-  copyFileSync(join(assets, from), out);
+  copyFileSync(from, out);
   console.log(`copied ${join(ui, to)}`);
 }
 
@@ -43,5 +44,5 @@ Next steps (from ${target}):
   3. In your HTML <head>:  <link rel="stylesheet" href="/app.css"> then <script src="/theme.js"></script>
      (copy ${ui}/theme.js to the served folder, or inline it)
   4. Before </body>:       <script src="/ui.js"></script>
-  5. npm run build, then follow SKILL.md and the references it links.
+  5. npm run build, then see docs/ in the ui-kit folder.
 `);

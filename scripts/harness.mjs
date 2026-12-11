@@ -1,10 +1,9 @@
 #!/usr/bin/env node
-// The cuppa harness: keeps the vendored cuppa-ui kit and the shared code identical in every project listed in
+// The cuppa harness: keeps the vendored UI kit and the shared code identical in every project listed in
 // harness.json, runs each project's checks, and scaffolds new projects.
 //
 //   node harness.mjs status              report drift (exit 1 if anything differs)
 //   node harness.mjs sync [--write]      same report; with --write, copy the masters over and write KIT_VERSION
-//   node harness.mjs lint [id]           check each project's own UI sources against the cuppa-ui rules (exit 1 on any finding)
 //   node harness.mjs check [id]          run scripts/check.ps1 of every project (or one), then the plugin's own tests
 //   node harness.mjs modules             list the shared modules and which projects take them
 //   node harness.mjs init <dir> --id <id> [--force]   scaffold check script, CI, rustfmt.toml, CLAUDE.md and README.md
@@ -12,25 +11,24 @@
 //                                        add a playbook entry (source repo only; --about is needed for a new topic)
 //   node harness.mjs release [--bump patch|minor|major]   bump the plugin version so `/plugin update` picks up changes
 //
-// The masters are skills/cuppa-ui/assets (the kit) and shared/ (code). Both are found relative to this file, so
+// The masters are shared/ui-kit (the kit), skills/cuppa-ui/palettes (its palette) and shared/ (code). Both are found relative to this file, so
 // the script behaves the same from the source repo and from the plugin cache. Edit masters in the source repo.
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { lintProject } from "./lint.mjs";
 import { addEntry, bumpVersion, isSourceRepo } from "./playbook.mjs";
 
 const PLUGIN_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
-/** Where each kit file comes from, relative to skills/cuppa-ui/assets. Keys are the file names in a project's kit. */
+/** Where each kit file comes from, relative to the plugin root. Keys are the file names in a project's kit. */
 export const KIT_MASTERS = {
-  "kit.css": "src/kit.css",
-  "palette.css": "src/palette.css",
-  "ui.js": "ui.js",
-  "icons.mjs": "scripts/icons.mjs",
-  "theme.js": "theme.js",
+  "kit.css": "shared/ui-kit/src/kit.css",
+  "palette.css": "skills/cuppa-ui/palettes/catppuccin/palette.css",
+  "ui.js": "shared/ui-kit/ui.js",
+  "icons.mjs": "shared/ui-kit/scripts/icons.mjs",
+  "theme.js": "shared/ui-kit/theme.js",
 };
 /** The files that define a kit version (theme.js is optional per project). */
 const KIT_CORE = ["kit.css", "palette.css", "ui.js", "icons.mjs"];
@@ -50,9 +48,8 @@ export function loadProjects(root = PLUGIN_ROOT) {
 }
 
 export function kitVersion(root = PLUGIN_ROOT) {
-  const assets = join(root, "skills", "cuppa-ui", "assets");
-  const palette = norm(join(assets, KIT_MASTERS["palette.css"])).match(/palette v([\d.]+)/i)?.[1] ?? "?";
-  const hash = sha(KIT_CORE.map((f) => norm(join(assets, KIT_MASTERS[f]))).join("\n"));
+  const palette = norm(join(root, KIT_MASTERS["palette.css"])).match(/palette v([\d.]+)/i)?.[1] ?? "?";
+  const hash = sha(KIT_CORE.map((f) => norm(join(root, KIT_MASTERS[f]))).join("\n"));
   return `cuppa-ui kit ${hash} (catppuccin palette ${palette})\n`;
 }
 
@@ -90,10 +87,9 @@ function sharedSource(mods, root, file) {
 /** Every file the harness manages in one project: { label, src, dst, state }. Regions are shared snippets kept
  *  between marker comments inside a project's own file (a page that cannot include files at build time). */
 export function inspect(project, root = PLUGIN_ROOT) {
-  const assets = join(root, "skills", "cuppa-ui", "assets");
   const items = [];
   for (const f of project.kit?.files ?? []) {
-    items.push({ label: `kit/${f}`, src: join(assets, KIT_MASTERS[f]), dst: join(project.root, project.kit.dir, f) });
+    items.push({ label: `kit/${f}`, src: join(root, KIT_MASTERS[f]), dst: join(project.root, project.kit.dir, f) });
   }
   const mods = sharedModules(root);
   // "modules": { "pairing": { "rs": "src", "js": "web" } } takes a whole module, one folder per file type, so a file
@@ -160,19 +156,6 @@ export function sync(projects, { write = false, root = PLUGIN_ROOT } = {}) {
     if (write && project.kit) writeFileSync(join(project.root, project.kit.dir, "KIT_VERSION"), version);
   }
   return { drift, lines };
-}
-
-/** Lint every project's UI sources. Returns { findings, lines }. */
-export function lint(projects, only) {
-  const lines = [];
-  let findings = 0;
-  for (const p of projects.filter((x) => !only || x.id === only)) {
-    const r = lintProject(p);
-    if (r.skipped) { lines.push(`skip   ${p.name}: no "ui" section in harness.json`); continue; }
-    for (const f of r.findings) lines.push(`${p.name}: ${f.file}${f.line ? ":" + f.line : ""} [${f.rule}] ${f.msg}`);
-    findings += r.findings.length;
-  }
-  return { findings, lines };
 }
 
 /** One line per shared module with the projects that take it (by "modules" or by mapping all its files). */
@@ -245,12 +228,9 @@ function main(argv) {
       moduleReport(projects).forEach((l) => console.log(l));
       return 0;
     }
-    case "lint": {
-      const { findings, lines } = lint(loadProjects(), rest.find((a) => !a.startsWith("--")));
-      lines.forEach((l) => console.log(l));
-      console.log(findings ? `${findings} UI finding(s).` : "UI lint clean.");
-      return findings ? 1 : 0;
-    }
+    case "lint": // removed in 0.9.0; kept so older projects' check.ps1 still passes
+      console.log("UI lint was removed: the design skills judge the UI now. Delete the UI lint step from scripts/check.ps1.");
+      return 0;
     case "check":
       return check(loadProjects(), rest.find((a) => !a.startsWith("--"))) ? 1 : 0;
     case "init": {
@@ -288,7 +268,7 @@ function main(argv) {
       return 0;
     }
     default:
-      console.error("usage: harness.mjs status | sync [--write] | modules | lint [id] | check [id] | init <dir> --id <id> [--force] | learn --topic ... | release [--bump patch|minor|major]");
+      console.error("usage: harness.mjs status | sync [--write] | modules | check [id] | init <dir> --id <id> [--force] | learn --topic ... | release [--bump patch|minor|major]");
       return 2;
   }
 }

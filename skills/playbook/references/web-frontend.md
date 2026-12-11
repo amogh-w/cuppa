@@ -1,6 +1,6 @@
 # Web front end
 
-Facts about phone-first PWA pages and the React/Vite/Tailwind stack. The visual rules (tokens, motion, radii, icons) live in the `cuppa-ui` skill and are not repeated here. Entries use `entry-template.md`, newest first.
+Facts about phone-first PWA pages and the React/Vite/Tailwind stack. Design, motion and accessibility questions go through the `cuppa-ui` router to the design skills; the UI kit is documented in `shared/ui-kit/docs`. Neither is repeated here. Entries use `entry-template.md`, newest first.
 
 ## One self-contained page, no CDN
 

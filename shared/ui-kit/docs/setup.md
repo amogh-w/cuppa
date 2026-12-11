@@ -5,10 +5,10 @@ The kit is plain files plus a Tailwind build. Node is needed only at build time;
 ## 1. Add the kit to a project
 
 ```bash
-node <skill-dir>/scripts/init.mjs <project-dir>
+node <cuppa repo>/shared/ui-kit/scripts/init.mjs <project-dir>
 ```
 
-(`<skill-dir>` is the folder that holds this skill's `SKILL.md`: the `skills/cuppa-ui` folder of the `cuppa` plugin. Use its full path on Windows, for example `C:\Users\<you>\Projects\cuppa\skills\cuppa-ui\scripts\init.mjs` when working from the plugin source.) This copies `kit.css`, `palette.css`, `theme.js`, `ui.js`, `icons.mjs` and `icons.txt` into `<project>/ui/`. It never overwrites existing files unless you pass `--force`. Use `--ui <folder>` to pick a different folder name.
+(`<cuppa repo>` is your clone of the cuppa plugin.) This copies `kit.css`, `palette.css`, `theme.js`, `ui.js`, `icons.mjs` and `icons.txt` into `<project>/ui/`. It never overwrites existing files unless you pass `--force`. Use `--ui <folder>` to pick a different folder name.
 
 ## 2. Install and build
 
@@ -47,7 +47,7 @@ Copy `ui/theme.js` and `ui/ui.js` to the folder the app serves (or inline them).
 
 - **Static folder or any framework:** serve `app.css`, `icons.svg`, `theme.js`, `ui.js` as normal static files.
 - **Vite or similar:** put the outputs in `public/`, or import the CSS file; keep `theme.js` as a classic script in `<head>`.
-- **Vite + React:** skip the Tailwind CLI. Install `tailwindcss` and `@tailwindcss/vite`, add `tailwindcss()` to the Vite plugins and import `ui/kit.css` from your app stylesheet; the plugin builds it. `ui.js` only wires static markup, so React screens need `assets/react/kit.tsx` (copy it into the app): `Seg` (sliding thumb), `Select` (field plus chevron), `Dialog` (native `<dialog>`), `ask()` (wraps `UI.confirm`) and `tone()` (sets `--accent` for a badge). Keep `ui.js` loaded for `UI.confirm` and `UI.toast`. A sticky top bar needs a z-index above the kit's `seg` labels (30 is enough).
+- **Vite + React:** skip the Tailwind CLI. Install `tailwindcss` and `@tailwindcss/vite`, add `tailwindcss()` to the Vite plugins and import `ui/kit.css` from your app stylesheet; the plugin builds it. `ui.js` only wires static markup, so React screens need `shared/ui-kit/react/kit.tsx` (copy it into the app): `Seg` (sliding thumb), `Select` (field plus chevron), `Dialog` (native `<dialog>`), `ask()` (wraps `UI.confirm`) and `tone()` (sets `--accent` for a badge). Keep `ui.js` loaded for `UI.confirm` and `UI.toast`. A sticky top bar needs a z-index above the kit's `seg` labels (30 is enough).
 - **Rust (axum) with embedded assets:** `const CSS: &str = include_str!("../web/app.css");` and serve it at `/app.css` with `content-type: text/css`; serve `icons.svg` as `image/svg+xml`. Commit the generated files so `cargo build` does not need Node. Regenerate with `npm run build` after changing markup.
 
 **Caching:** serve every file whose name does not change between builds (`index.html`, `theme.js`, `ui.js`,
@@ -60,16 +60,16 @@ Commit the generated `app.css` and `icons.svg` when the app is built without Nod
 ## Preview the kit
 
 ```bash
-cd <skill-dir>/assets
+cd <cuppa repo>/shared/ui-kit
 python -m http.server 8800 --bind 127.0.0.1
 # open http://localhost:8800/gallery/index.html
 ```
 
-The prebuilt `app.css` and `icons.svg` are included, so no install is needed to look. To rebuild the gallery after editing the kit: `npm install && npm run build` in `assets/`, then delete `node_modules` again to keep the skill light.
+The prebuilt `app.css` and `icons.svg` are included, so no install is needed to look. To rebuild the gallery after editing the kit: `npm install && npm run build` in `shared/ui-kit`, then delete `node_modules` again to keep the plugin light.
 
 ## Updating the kit
 
-The skill's `assets/src/kit.css` is the source of truth. To update a project: re-run `init.mjs --force` and review the diff (this overwrites local edits to the copied files). Put app-specific tweaks in the app's own stylesheet or in override variables (see `tokens.md`), not inside `ui/kit.css`, so updates stay easy.
+`shared/ui-kit/src/kit.css` is the source of truth (its colours: `skills/cuppa-ui/palettes/catppuccin/palette.css`). To update a project: re-run `init.mjs --force` and review the diff (this overwrites local edits to the copied files). Put app-specific tweaks in the app's own stylesheet or in override variables (see `tokens.md`), not inside `ui/kit.css`, so updates stay easy.
 
 ## Rules that keep it light and portable
 

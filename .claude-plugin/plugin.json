@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "cuppa",
-  "description": "One look, shared code and a growing playbook for every app: the cuppa-ui kit (Tailwind v4 + Catppuccin, and the entry point to the Impeccable, Emil Kowalski and Jakub Krehel design skills), a library of shared modules that grows with you, a harness that syncs, lints and checks them across your projects, and a playbook of learnings that projects write back to.",
-  "version": "0.8.0",
+  "description": "A router for UI work and a growing toolkit for every app: cuppa-ui hands design, polish, animation and accessibility to Impeccable, Emil Kowalski or Jakub Krehel and holds colour palettes (Catppuccin first); a library of shared modules including the UI kit; a harness that syncs and checks them across your projects; and a playbook of learnings that projects write back to.",
+  "version": "0.9.0",
   "author": { "name": "Amogh" },
-  "keywords": ["cuppa-ui", "design-skills", "impeccable", "catppuccin", "tailwind", "harness", "shared-modules", "playbook", "rust", "pwa"]
+  "keywords": ["cuppa-ui", "router", "design-skills", "impeccable", "catppuccin", "palettes", "harness", "shared-modules", "playbook", "rust", "pwa"]
 }
