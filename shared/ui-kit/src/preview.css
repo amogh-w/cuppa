@@ -1,5 +1,0 @@
-@import "./kit.css";
-@source "../gallery";
-@source not "../docs";   /* the kit docs show class names in prose; they are not markup */
-/* The gallery builds swatch classes from a list (bg-${accent}), which Tailwind cannot detect; safelist them. */
-@source inline("bg-{rosewater,flamingo,pink,mauve,red,peach,yellow,green,teal,sky,blue,lavender}");
