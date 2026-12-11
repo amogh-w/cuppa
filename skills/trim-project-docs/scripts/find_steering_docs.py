@@ -8,8 +8,7 @@ Two tiers of output:
   PROBABLE  -- its opening lines address an agent; confirm before trimming
 
 Excludes vendored trees and .git. Gitignored files are skipped except CERTAIN names (CLAUDE.local.md is
-gitignored by design). A *.new file from the no-committed-version fallback never matches `.md`, so it is not
-audited.
+gitignored by design).
 
 --audit brings the OTHER tier into scope. Trim mode touches steering docs only, because it deletes; audit mode
 checks every tracked doc for drift and deletes nothing, so the wider net is safe there and necessary: the
@@ -111,15 +110,15 @@ def main() -> int:
     total = sum(counts(root, rel)[0] for rel in scoped)
     print(f"\nIn-scope total ({mode}): {len(scoped)} files, {total} lines")
 
-    # Files Phase 6 must treat specially: with no committed HEAD version an in-place write has nothing to recover
-    # from; with uncommitted changes this run's diff would mix with someone else's work.
+    # Edits are always in place, with git as the undo. A file not yet in git has no undo; a file with uncommitted
+    # changes would mix this run's diff with someone else's work.
     if in_git and scoped:
         committed = set(git(["ls-tree", "-r", "--name-only", "HEAD", "--", *scoped], root) or [])
         changed = set(git(["diff", "--name-only", "--relative", "HEAD", "--", *scoped], root) or [])
         nohead = [f for f in scoped if f not in committed]
         dirty = [f for f in scoped if f in committed and f in changed]
         if nohead:
-            print(f"\nNO COMMITTED VERSION ({len(nohead)}) - write these to <file>.new, not in place:")
+            print(f"\nNOT IN GIT YET ({len(nohead)}) - git cannot undo edits to these; commit them first if that matters:")
             for f in nohead:
                 print(f"    {f}")
         if dirty:

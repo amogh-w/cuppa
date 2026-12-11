@@ -33,7 +33,7 @@ function repo() {
   return dir;
 }
 
-test("discovery sorts docs into tiers and names files Phase 6 must treat specially", { skip }, () => {
+test("discovery sorts docs into tiers and lists files not in git yet or with uncommitted changes", { skip }, () => {
   const dir = repo();
   try {
     const r = run(dir, "find_steering_docs.py");
@@ -41,7 +41,8 @@ test("discovery sorts docs into tiers and names files Phase 6 must treat special
     assert.match(r.stdout, /=== CERTAIN[^\n]*\(2\)[\s\S]*CLAUDE\.local\.md[\s\S]*CLAUDE\.md/);
     assert.match(r.stdout, /=== PROBABLE[^\n]*\(1\)[\s\S]*notes\.md/);
     assert.match(r.stdout, /out of scope unless asked \(1\)[\s\S]*README\.md/);
-    assert.match(r.stdout, /NO COMMITTED VERSION \(1\)[^\n]*\n\s+CLAUDE\.local\.md/);
+    assert.match(r.stdout, /NOT IN GIT YET \(1\)[^\n]*\n\s+CLAUDE\.local\.md/);
+    assert.doesNotMatch(r.stdout, /\.new/);
     assert.match(r.stdout, /UNCOMMITTED CHANGES \(1\)[\s\S]*\n\s+CLAUDE\.md/);
     assert.match(run(dir, "find_steering_docs.py", "--audit").stdout, /IN SCOPE \(--audit\) \(1\)/);
   } finally { rmSync(dir, { recursive: true, force: true }); }

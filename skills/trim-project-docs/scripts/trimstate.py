@@ -10,8 +10,7 @@ plus OTHER in audit mode). Pass it: the agent-detection heuristic lives in that
 script only and is not re-derived here. With no PATH, the fallback is CERTAIN
 filenames plus every file a previous snapshot recorded.
 
-A doc with no committed version is written to `<doc>.new` instead of in place;
-`report` diffs such a pair directly, and `snapshot` records the `.new` content.
+Docs are always edited in place; git is the record and the undo.
 
 State lives in `.trim-project-docs.json` at the repo root. It exists so a
 periodic re-run concentrates on genuine drift instead of re-proposing cuts that
@@ -103,11 +102,6 @@ def steering_docs(r: Path, st: dict, paths: list[str]) -> list[Path]:
     return sorted(out)
 
 
-def pending(p: Path) -> Path:
-    """The `.new` sibling written when a doc has no committed version."""
-    return p.with_name(p.name + ".new")
-
-
 def in_git(r: Path) -> bool:
     try:
         return subprocess.run(["git", "rev-parse", "--is-inside-work-tree"],
@@ -184,29 +178,15 @@ def cmd_status(r: Path, st: dict, paths: list[str]) -> int:
             print(f"    ... and {len(ver) - 10} more")
         print()
 
-    new = [p for p in docs if pending(p).is_file()]
-    if new:
-        print(f"UNAPPLIED — {len(new)} <doc>.new file(s) from a previous run. "
-              "Apply or delete them\nbefore trimming again:")
-        for p in new:
-            print(f"    {pending(p).relative_to(r).as_posix()}")
-        print()
-
     return 0
 
 
 def cmd_report(r: Path, st: dict, paths: list[str]) -> int:
-    """Savings per doc. "Before" is git's HEAD for an in-place edit, or the
-    original itself when a `<doc>.new` sibling holds the rewrite."""
+    """Savings per doc: git's HEAD version against the working tree."""
     git = in_git(r)
-    pairs, untracked, news = [], [], []
+    pairs, untracked = [], []
     for p in steering_docs(r, st, paths):
         rel = p.relative_to(r).as_posix()
-        if pending(p).is_file():  # no-committed-version fallback
-            news.append(rel + ".new")
-            pairs.append((rel + " (.new)", p.read_text(errors="replace"),
-                          pending(p).read_text(errors="replace")))
-            continue
         before = git_show(r, rel) if git else None
         if before is None:
             if git:
@@ -244,11 +224,6 @@ def cmd_report(r: Path, st: dict, paths: list[str]) -> int:
     print("\n~tokens is chars/4 — an estimate for comparison, not an exact count.")
     if git:
         print("\nReview in-place edits with `git diff`, then commit when satisfied.")
-    if news:
-        print("\nRewrites held in .new files (no committed version to diff against).")
-        print("Review with `diff -u <doc> <doc>.new`; apply with `mv <doc>.new <doc>`:")
-        for n in news:
-            print(f"    {n}")
     return 0
 
 
@@ -283,10 +258,7 @@ def cmd_snapshot(r: Path, st: dict, keeps: list[str], verified: list[str],
 
     for p in docs:
         rel = p.relative_to(r).as_posix()
-        # A pending .new holds the post-trim content; hash that, so the record
-        # matches once the user applies it.
-        text = (pending(p) if pending(p).is_file() else p).read_text(
-            errors="replace")
+        text = p.read_text(errors="replace")
         lines, words, toks = measure(text)
         st["files"][rel] = {"hash": sha(text), "lines": lines, "words": words,
                             "tokens_est": toks}

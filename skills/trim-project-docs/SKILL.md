@@ -47,7 +47,7 @@ In trim mode, enter plan mode before reading anything, using `EnterPlanMode` if 
 
 ### Phase 1: Discover the steering docs
 
-Run `find_steering_docs.py` (add `--audit` in audit mode). It lists candidates with line and word counts, skips vendored trees and `.git`, and names two kinds of in-scope file that Phase 6 handles differently: files with no committed version (untracked, gitignored, or never committed) and files with uncommitted changes. Keep the full in-scope list it prints, because Phase 7 passes it to `trimstate.py`.
+Run `find_steering_docs.py` (add `--audit` in audit mode). It lists candidates with line and word counts, skips vendored trees and `.git`, and names two kinds of in-scope file worth mentioning before Phase 6 writes: files not in git yet (untracked, gitignored, or never committed), which git cannot undo, and files with uncommitted changes. Keep the full in-scope list it prints, because Phase 7 passes it to `trimstate.py`.
 
 In scope by default:
 
@@ -152,16 +152,11 @@ Audit mode skips this phase and goes straight to Phase 6, under the same write r
 
 In trim mode, write only after the mode has actually changed. Audit mode writes directly.
 
-Write in place by default, with `Edit` or `Write`. Git is the record of what changed: a file with a committed `HEAD` version gets a reviewable `git diff` and a `git restore` undo for free.
+Always write in place, with `Edit` or `Write`, and never create copies such as `<file>.new`. Git is the record of what changed: `git diff` shows the edits and `git restore` undoes them.
 
-That default needs a committed version to fall back on. For any file without one, write `<original>.new` beside it and leave the original untouched. This covers:
+Phase 1 lists any file "NOT IN GIT YET" (untracked, gitignored such as `CLAUDE.local.md`, or staged but never committed). Git cannot undo an edit to one of these, so mention it in the plan or before writing, so the user can commit it first if that matters.
 
-- a repo with no `.git` at all (`git rev-parse --is-inside-work-tree` fails)
-- an untracked file, a gitignored one such as `CLAUDE.local.md`, or one staged but never committed (Phase 1 lists these under "NO COMMITTED VERSION")
-
-Say why for each such file: an in-place edit would destroy the only copy, because there is no `git show HEAD:<file>` to recover it from.
-
-An in-place write also assumes the file was clean beforehand; Phase 1 lists any with "UNCOMMITTED CHANGES". Writing on top of one would mix this run's edits with someone else's uncommitted work, and `git diff` could no longer tell them apart. If a file comes in dirty, say so and ask whether to go ahead, stash first, or skip it. Both rules apply in audit mode too.
+An in-place write assumes the file was clean beforehand; Phase 1 lists any with "UNCOMMITTED CHANGES". Writing on top of one would mix this run's edits with someone else's uncommitted work, and `git diff` could no longer tell them apart. If a file comes in dirty, say so and ask whether to go ahead, stash first, or skip it. This applies in audit mode too.
 
 Do not snapshot yet, because Phase 7's sweep may edit more files. Keep track of the lines kept despite looking cuttable and the deferrals re-tested and found still true; Phase 7 records them.
 
@@ -179,9 +174,9 @@ Report three things that are easy to leave out and make the rest credible:
 - deferrals re-tested and still true, which are findings, not omissions
 - `KEEP` lines that looked cuttable, with why they stayed
 
-Run `trimstate.py report <in-scope paths>` for the before and after savings table, passing the full list Phase 1 printed. For an in-place edit it diffs the committed `HEAD` version against the working tree (which is why Phase 1 needs the file clean beforehand). For a `.new` file it diffs the original against the `.new`. An untracked doc with no `.new` shows as "(untracked, no prior version)".
+Run `trimstate.py report <in-scope paths>` for the before and after savings table, passing the full list Phase 1 printed. It diffs the committed `HEAD` version against the working tree (which is why Phase 1 needs the file clean beforehand). A doc not in git yet shows as "(untracked, no prior version)".
 
-Point the user at `git diff` to review in-place edits. List every `.new` file by path in the summary, with `diff -u <doc> <doc>.new` to review it and `mv <doc>.new <doc>` to apply it. Applying, `git add` and `git commit` are the user's to run, not this skill's.
+Point the user at `git diff` to review the edits. `git add` and `git commit` are the user's to run, not this skill's.
 
 Once the sweep's edits are done, record the run:
 
@@ -228,7 +223,7 @@ The tell is a *because* that names a real failure. "We use pytest because it's n
 
 The skill is safe to re-run; docs drift again.
 
-- Writes land directly in the tracked file, so a second run's discovery sees ordinary file content. The one leftover is a `<doc>.new` for a file with no committed version; discovery never matches it, and `trimstate.py status` lists any still unapplied.
+- Writes land directly in the file, so a second run's discovery sees ordinary file content.
 - `trimstate.py snapshot` records a content hash per file plus the keeper decisions. `trimstate.py status` then reports which files changed since the last trim, so a re-run concentrates on drift instead of arguing settled calls again.
 - Flagging a line previously marked `KEEP` again needs a reason the state file does not already answer. Do not propose the same cut twice.
 - `snapshot --verified "<line>"` records a deferral re-tested and found still true. `status` lists these apart from `KEEP`, because they expire differently: a keeper stays a keeper, while a verified deferral becomes `OVERTAKEN` once the thing it defers gets built. Re-test one only when that has happened.
