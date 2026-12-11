@@ -26,12 +26,10 @@ import subprocess
 import sys
 from pathlib import Path
 
+from doc_scope import SKIP_DIRS
+
 LINK = re.compile(r"\[([^\]]*)\]\(\s*([^)\s]+?)\s*(?:\"[^\"]*\")?\s*\)")
 HEADING = re.compile(r"^#+\s+(.+?)\s*$", re.M)
-# SKIP_DIRS is duplicated in find_steering_docs.sh (SKIP_NAMES), trimstate.py
-# and find_self_referential.py -- keep all four in sync by hand.
-SKIP_DIRS = {".git", "node_modules", ".venv", "venv", "vendor", "target",
-             "dist", "build", "__pycache__", ".next", ".tox", "site-packages"}
 
 
 def slug(text: str) -> str:

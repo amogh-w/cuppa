@@ -39,10 +39,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-# SKIP_DIRS is duplicated in find_steering_docs.sh (SKIP_NAMES), trimstate.py
-# and check_links.py -- keep all four in sync by hand.
-SKIP_DIRS = {".git", "node_modules", ".venv", "venv", "vendor", "target",
-             "dist", "build", "__pycache__", ".next", ".tox", "site-packages"}
+from doc_scope import SKIP_DIRS
+
 CODE_SUFFIXES = {".py", ".sh", ".js", ".ts", ".go", ".rs", ".rb", ".java",
                  ".c", ".h", ".cpp", ".yaml", ".yml", ".toml"}
 

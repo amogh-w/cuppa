@@ -5,7 +5,7 @@
     trimstate.py report   [PATH ...]   # savings from this run's edits
     trimstate.py snapshot [--keep ...] [--verified ...] [--note ...] [PATH ...]
 
-PATH is the in-scope list find_steering_docs.sh printed (CERTAIN + PROBABLE,
+PATH is the in-scope list find_steering_docs.py printed (CERTAIN + PROBABLE,
 plus OTHER in audit mode). Pass it: the agent-detection heuristic lives in that
 script only and is not re-derived here. With no PATH, the fallback is CERTAIN
 filenames plus every file a previous snapshot recorded.
@@ -40,17 +40,10 @@ import sys
 from datetime import date
 from pathlib import Path
 
+from doc_scope import CERTAIN, SKIP_DIRS
+
 STATE_NAME = ".trim-project-docs.json"
 
-# SKIP_DIRS is duplicated in find_steering_docs.sh (SKIP_NAMES), check_links.py
-# and find_self_referential.py; CERTAIN is duplicated in find_steering_docs.sh
-# (CERTAIN_RE). Can't share a literal across bash and Python -- keep all copies
-# in sync by hand. Both CERTAIN copies match case-insensitively.
-SKIP_DIRS = {".git", "node_modules", ".venv", "venv", "vendor", "target",
-             "dist", "build", "__pycache__", ".next", ".tox", "site-packages"}
-CERTAIN = re.compile(
-    r"(^|/)(CLAUDE(\.local)?\.md|AGENTS\.md|\.cursorrules"
-    r"|copilot-instructions\.md|GEMINI\.md)$", re.IGNORECASE)
 
 
 def root() -> Path:
@@ -312,11 +305,11 @@ def cmd_snapshot(r: Path, st: dict, keeps: list[str], verified: list[str],
     ignored = subprocess.run(["git", "check-ignore", "-q", STATE_NAME],
                              cwd=r, capture_output=True).returncode == 0
     if ignored:
-        print(f"{STATE_NAME} is gitignored — the settled decisions stay on this "
-              f"machine and do not reach anyone else's re-run.")
+        print(f"{STATE_NAME} is gitignored, so the settled decisions stay on this machine. "
+              f"Remove it from .gitignore and commit it to share them with your other machines.")
     else:
-        print("Commit this file to share what was settled, or gitignore it to "
-              "keep the run state local.")
+        print(f"Commit {STATE_NAME} with the trimmed docs, so every machine's next run skips "
+              f"what was already settled.")
     return 0
 
 
@@ -327,7 +320,7 @@ def main() -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     scope = argparse.ArgumentParser(add_help=False)
     scope.add_argument("paths", nargs="*", metavar="PATH",
-                       help="in-scope docs from find_steering_docs.sh")
+                       help="in-scope docs from find_steering_docs.py")
     sub.add_parser("status", parents=[scope],
                    help="what drifted since the last trim")
     sub.add_parser("report", parents=[scope],

@@ -21,6 +21,6 @@
 Projects started before cuppa 0.10 have a `CLAUDE.md` from the old Rust-only template, which points at `cuppa.mjs status`, `check` and the UI lint. Most also have a `scripts/check.ps1` and CI.
 
 1. Add it to the local project list: `cuppa.mjs register <project-dir> --stack <a[,b]>` (the id defaults to the folder name).
-2. Rewrite its `CLAUDE.md` from `templates/CLAUDE.md`, keeping its own sections (what it is, its shared files, its protocol and security notes).
+2. Rewrite its `CLAUDE.md` from `templates/CLAUDE.md`, keeping its own sections (what it is, its shared files, its protocol and security notes). The `trim-project-docs` skill in audit mode finds what in the old docs is stale before you start.
 3. Its `check.ps1` and CI belong to the project, so keep, change or delete them as the owner prefers. If `check.ps1` calls `cuppa.mjs lint`, delete that step, because `lint` only prints a notice now.
 4. A leftover `ui`, `check` or `kit` field in its `cuppa.json` entry is ignored. A clone set up before 0.12 may still have `harness.json`; it keeps working, and renaming it to `cuppa.json` is enough to move it.
