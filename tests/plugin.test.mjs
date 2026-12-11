@@ -24,8 +24,8 @@ test("cuppa-ui is only a router: SKILL.md and palettes/", () => {
   }
 });
 
-test("the four skills, and every stack has a guide with an Entries heading", () => {
-  assert.deepEqual(readdirSync(join(root, "skills")).sort(), ["cuppa-ui", "playbook", "shared", "stacks"]);
+test("the seven skills, and every stack has a guide with an Entries heading", () => {
+  assert.deepEqual(readdirSync(join(root, "skills")).sort(), ["commit-style", "cuppa-ui", "md-to-pdf", "playbook", "shared", "stacks", "trim-project-docs"]);
   const stacks = stackNames(root);
   assert.ok(["rust", "python", "web"].every((s) => stacks.includes(s)), stacks.join(", "));
   for (const s of stacks) assert.match(readFileSync(join(root, "skills", "stacks", s, "guide.md"), "utf8"), /^## Entries$/m, s);
@@ -46,4 +46,11 @@ test("nothing scaffolds or runs a check", () => {
 
 test("there is no UI kit to sync: colours come from the palettes, components from the design skills", () => {
   assert.equal(existsSync(join(root, "shared", "ui-kit")), false);
+});
+
+test("md-to-pdf keeps its fonts out of the repo and out of the plugin folder", () => {
+  const py = readFileSync(join(root, "skills", "md-to-pdf", "md_to_pdf.py"), "utf8");
+  assert.match(py, /def _fonts_dir\(\)/);
+  assert.doesNotMatch(py, /FONTS_DIR = os\.path\.join\(os\.path\.dirname/);
+  assert.equal(existsSync(join(root, "skills", "md-to-pdf", "fonts")), false);
 });

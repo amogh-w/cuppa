@@ -1,6 +1,6 @@
 # Installing cuppa
 
-cuppa is a Claude Code plugin with four skills. `cuppa-ui` sends UI work to the design skills and holds the colour palettes, `stacks` explains how to build with Rust, Python or web, `shared` holds the shared code modules and syncs them, and `playbook` keeps learnings that apply to any stack. None of them ever fails a project. How much you install depends on what you want:
+cuppa is a Claude Code plugin with four main skills and three everyday tools. `cuppa-ui` sends UI work to the design skills and holds the colour palettes, `stacks` explains how to build with Rust, Python or web, `shared` holds the shared code modules and syncs them, and `playbook` keeps learnings that apply to any stack. `commit-style`, `trim-project-docs` and `md-to-pdf` write commits in your style, trim project docs, and turn Markdown into PDF reports. None of them ever fails a project. How much you install depends on what you want:
 
 | You want | Do |
 | --- | --- |
@@ -60,7 +60,7 @@ To install by hand, run these inside Claude Code:
 
 To try a clone or work on the plugin without installing it, run `claude --plugin-dir <path to the clone>`.
 
-To check it worked, run `/plugin` and look for `cuppa@cuppa`, or ask "which cuppa skills do you have?". You should see `cuppa:cuppa-ui`, `cuppa:stacks`, `cuppa:shared` and `cuppa:playbook`.
+To check it worked, run `/plugin` and look for `cuppa@cuppa`, or ask "which cuppa skills do you have?". You should see `cuppa:cuppa-ui`, `cuppa:stacks`, `cuppa:shared`, `cuppa:playbook`, `cuppa:commit-style`, `cuppa:trim-project-docs` and `cuppa:md-to-pdf`.
 
 ## 2. Clone the repo and set CUPPA_HOME
 

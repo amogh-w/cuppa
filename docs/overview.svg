@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" role="img" aria-label="How cuppa works: you ask Claude Code for something, and one of cuppa's four skills takes it. cuppa-ui hands UI work to Impeccable, then Emil, then Jakub, and holds the Catppuccin palette. stacks has the Rust, Python and web guides and starts projects. shared copies modules such as pairing, tray and the dashboard into projects. playbook holds learnings that apply to any stack. Lessons from your projects come back to the stack guides and the playbook without project names. Humanizer and Matt Pocock's skills are installed too.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" role="img" aria-label="How cuppa works: you ask Claude Code for something, and one of cuppa's main skills takes it. cuppa-ui hands UI work to Impeccable, then Emil, then Jakub, and holds the Catppuccin palette. stacks has the Rust, Python and web guides and starts projects. shared copies modules such as pairing, tray and the dashboard into projects. playbook holds learnings that apply to any stack. Lessons from your projects come back to the stack guides and the playbook without project names. Humanizer and Matt Pocock's skills are installed too.">
   <defs>
     <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L9 5 L1 9 z" fill="#b4befe"/></marker>
     <marker id="arrg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L9 5 L1 9 z" fill="#a6e3a1"/></marker>
@@ -67,5 +67,5 @@
   <rect x="160" y="474" width="330" height="32" rx="16" fill="#11111b" stroke="#a6e3a1" stroke-width="1.5"/>
   <text class="l" x="325" y="495" text-anchor="middle">learn: lessons return, project names don't</text>
 
-  <text class="f" x="40" y="538">Also installed: Humanizer (plain prose in every doc) and Matt Pocock's engineering skills (TDD, review, grilling).</text>
+  <text class="f" x="40" y="538">Also in cuppa: commit-style, trim-project-docs and md-to-pdf. Installed alongside: Humanizer and Matt Pocock's engineering skills.</text>
 </svg>

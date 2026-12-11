@@ -2,7 +2,7 @@
 
 A Claude Code plugin that guides Claude through building apps in any stack and keeps what you learn along the way. You ask for something in plain words; cuppa sends UI work to the right design skill, points Claude at the guide for your stack, copies in code another app already has, and records what you learned so the next project starts from it. It never checks or fails your project: think of it as a bus driver, not a ticket checker.
 
-<p align="center"><img src="docs/overview.svg" alt="How cuppa works: you ask Claude Code for something, and one of cuppa's four skills takes it. cuppa-ui hands UI work to Impeccable, then Emil, then Jakub, and holds the Catppuccin palette. stacks has the Rust, Python and web guides and starts projects. shared copies modules such as pairing, tray and the dashboard into projects. playbook holds learnings that apply to any stack. Lessons from your projects come back without project names." width="100%"></p>
+<p align="center"><img src="docs/overview.svg" alt="How cuppa works: you ask Claude Code for something, and one of cuppa's main skills takes it. cuppa-ui hands UI work to Impeccable, then Emil, then Jakub, and holds the Catppuccin palette. stacks has the Rust, Python and web guides and starts projects. shared copies modules such as pairing, tray and the dashboard into projects. playbook holds learnings that apply to any stack. Lessons from your projects come back without project names." width="100%"></p>
 
 ## Examples
 
@@ -49,6 +49,14 @@ Say these in Claude Code; it picks the skill. Commands in the right column are w
 | "Add this to the playbook" | `learn --topic …` or `learn --stack …`; refused if it names one of your projects |
 | "Which projects use cuppa?" | `projects`: the list in `projects.local.json`, which stays on your machine |
 | "Release the plugin" | `release` bumps the version so `/plugin update` picks it up |
+
+### Everyday tools
+
+| You say | What happens |
+| --- | --- |
+| "Commit this" or "split this into commits" | `commit-style`: short past-tense Title Case subjects, no body, no co-author lines |
+| "My CLAUDE.md is too long" or "are my docs stale?" | `trim-project-docs` plans the cuts in plan mode, then trims or audits |
+| "Make this report a PDF" | `md-to-pdf`: a styled A4 PDF with a clickable contents page and color emoji (fonts download once per machine) |
 
 ### Also installed with cuppa
 

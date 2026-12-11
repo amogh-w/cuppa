@@ -7,6 +7,10 @@ projects.local.json
 
 # Dependencies and build leftovers
 node_modules/
+__pycache__/
+
+# md-to-pdf keeps its fonts in a per-user cache; never commit a stray local copy.
+skills/md-to-pdf/fonts/
 
 # Claude Code local settings and session files
 .claude/settings.local.json

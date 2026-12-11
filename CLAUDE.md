@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repo is
 
-The source of the `cuppa` Claude Code plugin. It points Claude at the right instructions for whatever is being built and never fails a project (`docs/adr/0004-cuppa-guides-never-checks.md`). It has four skills:
+The source of the `cuppa` Claude Code plugin. It points Claude at the right instructions for whatever is being built and never fails a project (`docs/adr/0004-cuppa-guides-never-checks.md`). It has seven skills:
 
 | Part | Skill | Lives in | Is |
 |---|---|---|---|
@@ -12,6 +12,9 @@ The source of the `cuppa` Claude Code plugin. It points Claude at the right inst
 | stacks | `cuppa:stacks` | `skills/stacks` | How to build each kind of project. Each stack (`rust`, `python`, `web`) is a folder with a `guide.md` (setup, what to run before shipping, learnings) and a `files/` folder that `init` copies. A project can use several stacks. |
 | shared | `cuppa:shared` | `skills/shared`, `shared/` | The shared modules, one folder each with a `module.json` that names its stacks, and how to sync them into projects. |
 | playbook | `cuppa:playbook` | `skills/playbook` | Learnings that apply to any stack, grouped by topic (security, reverse engineering, Windows, phone remote apps and more). |
+| commit-style | `cuppa:commit-style` | `skills/commit-style` | Commit messages, splitting work into commits and merges, in the owner's style (short past-tense Title Case subjects, no body, no trailers). |
+| trim-project-docs | `cuppa:trim-project-docs` | `skills/trim-project-docs` | Audits and trims `CLAUDE.md`/`AGENTS.md`-style docs, planning in plan mode before any write. Its scripts run from `${CLAUDE_SKILL_DIR}/scripts`. |
+| md-to-pdf | `cuppa:md-to-pdf` | `skills/md-to-pdf` | A Markdown file to a styled A4 PDF (Playwright and Chromium). Its fonts download once per machine into a per-user cache, never into the repo or the plugin folder. |
 
 `scripts/cuppa.mjs` does the work behind them: it copies shared code into projects, starts projects and records learnings. This repo holds the masters that projects keep copies of. To change a shared file, edit the master here and sync; never edit a project's copy or `~/.claude/plugins/cache`, which is a managed snapshot.
 
