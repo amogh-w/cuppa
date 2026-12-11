@@ -1,6 +1,6 @@
 # README convention
 
-Every project has a `README.md` with the same sections in the same order, so a reader who knows one knows the others. `templates/README.md` is the starting point (`harness.mjs init` copies it). `CLAUDE.md` is for contributors and the assistant; the README is for people who want to use or understand the project. Do not duplicate between them: the README says what and why, `CLAUDE.md` says how to change it.
+Every project has a `README.md` with the same sections in the same order, so a reader who knows one can find their way around the others. `cuppa.mjs init` starts it from `templates/README.md`. The README is for people who want to use or understand the project, and `CLAUDE.md` is for contributors and the assistant. The README says what the project does and why; `CLAUDE.md` says how to change it, and the two should not repeat each other.
 
 ## Sections, in this order
 
@@ -20,7 +20,7 @@ Every project has a `README.md` with the same sections in the same order, so a r
 
 ## Style
 
-- Plain hyphens and plain punctuation (the `dashfix` skill applies).
+- Run the prose through the `humanizer` skill. Use plain hyphens and plain punctuation.
 - Do not mention or link any other product the app resembles.
 - No real window titles, emails, hostnames or app lists in text or screenshots.
 - Commands go in fenced blocks for the shell they run in (`sh`, `powershell`, or both). Paths and flags in backticks.

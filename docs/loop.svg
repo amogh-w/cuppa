@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" role="img" aria-label="The feedback loop: a project learns something, harness learn writes a stack guide or playbook entry in the source repo, harness release bumps the version, you push to the git remote, and plugin update brings it to every install and every other project, which feed the next lesson back.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" role="img" aria-label="The feedback loop: a project learns something, cuppa.mjs learn writes a stack guide or playbook entry in the source repo, cuppa.mjs release bumps the version, you push to the git remote, and plugin update brings it to every install and every other project, which feed the next lesson back.">
   <defs>
     <marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L9 5 L1 9 z" fill="#b4befe"/></marker>
     <marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L9 5 L1 9 z" fill="#585b70"/></marker>
@@ -45,5 +45,5 @@
   <path d="M1068 196 V232 Q1068 252 1048 252 H152 Q132 252 132 232 V200" fill="none" stroke="#585b70" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="2 8" marker-end="url(#a2)"/>
   <rect x="540" y="236" width="120" height="32" rx="16" fill="#11111b" stroke="#313244" stroke-width="2"/>
   <text class="s" x="600" y="257" text-anchor="middle" style="font-weight:600">next lesson</text>
-  <text class="s" x="48" y="298">learn, release and update are harness and plugin commands. Nothing commits or pushes without you.</text>
+  <text class="s" x="48" y="298">learn and release are cuppa.mjs commands; update is a plugin command. Nothing commits or pushes without you.</text>
 </svg>

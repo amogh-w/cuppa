@@ -1,12 +1,12 @@
 # cuppa
 
-A guide for building the owner's apps in any stack: the cuppa-ui router, the stack guides, shared modules, and the playbook.
+Guidance for building the owner's apps in any stack: the cuppa-ui router, the stack guides, the shared modules and the playbook.
 
 ## Design
 
 **Router**:
 cuppa-ui's role: it takes a UI request and hands it to exactly one **Design skill**, optionally suggesting one follow-up. It holds no rules of its own.
-_Avoid_: kit, design system, harness
+_Avoid_: kit, design system
 
 **Design skill**:
 One of the three outside skill sets the **Router** chooses between, in **Priority** order: Impeccable, Emil Kowalski, Jakub Krehel.
@@ -23,17 +23,21 @@ The language and tooling a project is built with (`rust`, `python`, `web`). A pr
 _Avoid_: language, framework, tech
 
 **Guide**:
-Advice Claude follows while building: what to do, in what order, what to run. cuppa only guides; it never gates or fails a project.
+Advice Claude follows while building: what to do, in what order, and what to run. Nothing in cuppa gates or fails a project.
 _Avoid_: rule, check, gate, lint
 
+**Project list**:
+The git-ignored record, on one machine, of which projects use cuppa. It never leaves that machine; learnings from those projects do, without their names.
+_Avoid_: inventory, project index
+
 **Topic**:
-A playbook file of learnings that hold whatever the **Stack** (security, reverse engineering, Windows, phone remote apps). Learnings about one stack go in that stack's guide instead.
+A playbook file of learnings that apply to any **Stack** (security, reverse engineering, Windows, phone remote apps). Learnings about one stack go in that stack's guide instead.
 _Avoid_: category, area
 
 ## Colour
 
 **Palette**:
-A complete, pluggable colour set (Catppuccin is the first; more will be added). Each project uses exactly one.
+A complete colour set that can be swapped for another (Catppuccin so far). Each project uses exactly one.
 _Avoid_: theme, colour scheme, colours
 
 **Flavor**:

@@ -5,11 +5,11 @@ description: "Entry point for all UI work: picks the right design skill (Impecca
 
 # cuppa-ui
 
-A router. Pick one skill for the request, hand over, and suggest at most one follow-up. Hold no rules of your own.
+cuppa-ui routes UI work and has no rules of its own. Pick one skill for the request, hand the work over, and suggest at most one follow-up.
 
 ## Priority
 
-When more than one skill fits, the higher one wins: **1. Impeccable, 2. Emil, 3. Jakub.**
+When more than one skill fits, the one higher in this order wins: 1. Impeccable, 2. Emil, 3. Jakub.
 
 ## Route
 
@@ -27,11 +27,11 @@ When more than one skill fits, the higher one wins: **1. Impeccable, 2. Emil, 3.
 | Create or contrast-check a new palette | Jakub `better-colors` |
 | Theme, palette or colours for an app, terminal, editor, chart or doc | `palettes/<name>/guide.md` (default `catppuccin`) |
 
-Impeccable in a project with no `DESIGN.md`: suggest `/impeccable init` first and name the project's palette guide so it writes the colours from it.
+If the project has no `DESIGN.md` yet and the work goes to Impeccable, suggest `/impeccable init` first and name the project's palette guide, so Impeccable takes its colours from there.
 
 ## Palettes
 
-Each folder in `palettes/` is one palette: `palette.css` (values per flavor) and `guide.md` (which colour goes where). Add a palette by adding a folder.
+Each folder in `palettes/` is one palette, with `palette.css` (values per flavor) and `guide.md` (which colour goes where). A new palette is a new folder.
 
 ## Missing skill
 

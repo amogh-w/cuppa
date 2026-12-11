@@ -21,24 +21,24 @@ Put the unit tests in the same file, against a mock of the trait. They run in ea
 ## 3. Write the master
 
 1. Create the folder `shared/<module>/` (a short kebab-case name) with the master files in it (`.rs`, `.js`, `.html`). Start each with a doc comment saying it is shared and where to edit it (copy the first lines of `sleep-timer/sleeptimer.rs`).
-2. Add `shared/<module>/module.json`: `{ "summary": "<one line: what it does>", "stack": "<stack or list of stacks>", "files": ["..."], "requires": ["<other module it calls into>"] }`. `stack` names folders in `skills/stacks` (`"rust"`, or `["rust", "web"]` for a module with server and page files); `requires` is optional. That file is the whole catalog entry; `harness modules` lists it at once.
+2. Add `shared/<module>/module.json`: `{ "summary": "<one line: what it does>", "stack": "<stack or list of stacks>", "files": ["..."], "requires": ["<other module it calls into>"] }`. `stack` names folders in `skills/stacks` (`"rust"`, or `["rust", "web"]` for a module with server and page files); `requires` is optional. That file is the whole catalog entry; `cuppa.mjs modules` lists it at once.
 3. Format Rust with the rust stack's config: `rustfmt --edition 2021 --config-path skills/stacks/rust/files/rustfmt.toml shared/<module>/<name>.rs`, so it matches the projects' own formatting.
 4. JS files get a `<name>.test.mjs` next to them (`node --test "shared/*/*.test.mjs"`).
 
 ## 4. Map it into the projects
 
-In `harness.json`, add the module to each project's `modules` object with one folder per file type: `"<module>": { "rs": "src", "js": "web" }`. A page snippet that sits inside a project's own file goes under `regions` instead (see the playbook's `phone-remote-apps.md`, step 2). A single file can still be mapped by exact path under `shared`.
+In `cuppa.json`, add the module to each project's `modules` object with one folder per file type: `"<module>": { "rs": "src", "js": "web" }`. A page snippet that sits inside a project's own file goes under `regions` instead (see the playbook's `phone-remote-apps.md`, step 2). A single file can still be mapped by exact path under `shared`.
 
 If a project should not have it yet, leave it out of that project; `sync` only copies what is mapped.
 
 Then:
 
 ```sh
-node "$CUPPA_HOME/scripts/harness.mjs" sync --write
-node "$CUPPA_HOME/scripts/harness.mjs" modules     # the new module is listed, with its stacks and who uses it
+node "$CUPPA_HOME/scripts/cuppa.mjs" sync --write
+node "$CUPPA_HOME/scripts/cuppa.mjs" modules     # the new module is listed, with its stacks and who uses it
 ```
 
-(PowerShell: `node "$env:CUPPA_HOME\scripts\harness.mjs" …`.)
+(PowerShell: `node "$env:CUPPA_HOME\scripts\cuppa.mjs" …`.)
 
 ## 5. Wire it into each project
 
@@ -52,7 +52,7 @@ node "$CUPPA_HOME/scripts/harness.mjs" modules     # the new module is listed, w
 
 1. Run the module's tests here and each project's own tests (what is worth running is in the stack guides).
 2. Add the files to the "Shared with the other projects" list in each project's `CLAUDE.md`. Do not add the module to any list in this repo: `module.json` is the catalog.
-3. If you changed how modules are read or mapped (`harness.mjs`), add a test in `tests/harness.test.mjs`.
+3. If you changed how modules are read or mapped (`cuppa.mjs`), add a test in `tests/cuppa.test.mjs`.
 4. Bump `version` in `.claude-plugin/plugin.json` and run `/plugin update cuppa@cuppa` so the installed copy matches.
 
 ## Mistakes to avoid

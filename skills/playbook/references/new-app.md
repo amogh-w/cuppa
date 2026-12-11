@@ -4,7 +4,7 @@ Process rules and lessons for starting a project. Entries use `entry-template.md
 
 ## Starting checklist
 
-1. Pick the stacks and start it with `harness.mjs init --stack` (the `stacks` skill); check `index.md` for an earlier solution to part of this.
+1. Pick the stacks and start it with `cuppa.mjs init --stack` (the `stacks` skill); check `index.md` for an earlier solution to part of this.
 2. Decide what will be shared with other apps before writing it (the `shared` skill, `references/new-module.md`).
 3. On day one, decide what you will run before shipping (format, lint, tests; the stack guide lists them), before features.
 4. Write the project's `CLAUDE.md` early: commands, layout, rules, gotchas.

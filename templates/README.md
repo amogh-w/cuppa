@@ -33,10 +33,13 @@ How to build, test and format it. See `CLAUDE.md` for contributor conventions.
 
 ## Roadmap
 
-**Next**
+### Next
+
 - [ ] One line each
 
-**Not planned**: things you decided against.
+### Not planned
+
+Things you decided against.
 
 ## Third-party
 

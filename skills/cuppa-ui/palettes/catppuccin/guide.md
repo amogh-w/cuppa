@@ -2,10 +2,10 @@
 
 The values for every flavor are in [`palette.css`](palette.css) (`--ctp-<colour>` on `.latte`, `.frappe`, `.macchiato`, `.mocha`).
 
-Use Catppuccin's named colors, never invented hex values. Every value below is from the official
-palette v1.8.0 (`@catppuccin/palette`). Flavors: **Latte** is the only light one (dark text on a
-light background, `color-scheme: light`). **Frappé**, **Macchiato** and **Mocha** are dark and get
-darker in that order (`color-scheme: dark`). Default pair: Latte for light mode, Mocha for dark mode.
+Use Catppuccin's named colors and never invent hex values. Every value below comes from the official
+palette v1.8.0 (`@catppuccin/palette`). Latte is the only light flavor (dark text on a light
+background, `color-scheme: light`). Frappé, Macchiato and Mocha are dark, each darker than the last
+(`color-scheme: dark`). The default pair is Latte for light mode and Mocha for dark mode.
 
 ## Palette
 
@@ -40,9 +40,11 @@ darker in that order (`color-scheme: dark`). Default pair: Latte for light mode,
 
 ## Which color goes where
 
-Every flavor uses the same role names, so you swap flavors by swapping values only.
+Every flavor uses the same role names, so switching flavors only changes the values.
 
-**Surfaces, from deepest to most raised.** In Latte the hex values run the other way, but the roles stay the same.
+### Surfaces, from deepest to most raised
+
+In Latte the hex values run the other way, but the roles stay the same.
 
 - `crust`: deepest recess, such as window borders, a blockquote's left border, or a status bar.
 - `mantle`: sunken panels, such as sidebars, code block backgrounds, popups, table headers and search inputs.
@@ -50,12 +52,14 @@ Every flavor uses the same role names, so you swap flavors by swapping values on
 - `surface0`/`1`/`2`: raised elements, borders, hover backgrounds and inactive tabs. Go one step up for each nested level.
 - `overlay0`/`1`/`2`: muted chrome, such as icons (`overlay0` at rest, `overlay2` on hover), scrollbars, gutters, disabled items and dividers. Use `overlay2` at 20-30% opacity for selection backgrounds.
 
-**Text**
+### Text
+
 - `text`: body text and headings.
 - `subtext1` for secondary labels, `subtext0` for captions and placeholders.
 - On a solid accent background (buttons, badges), use `base` as the text color, not `text`.
 
-**Accents and meanings**
+### Accents and meanings
+
 - `blue`: links, the primary action, focus, and the active item.
 - `lavender`: secondary accent, such as header underlines or the active border.
 - `green` = success or tip, `yellow` = warning, `red` = error or danger, `peach` = attention or search highlight,
@@ -63,20 +67,22 @@ Every flavor uses the same role names, so you swap flavors by swapping values on
 - `rosewater`: cursor. `pink`/`flamingo`/`maroon`: decorative accents (the active gutter line, tags).
 - GitHub-style callouts: NOTE `blue`, TIP `green`, IMPORTANT `mauve`, WARNING `yellow`, CAUTION `red`.
 
-**Charts and series:** in this order, use `blue`, `green`, `peach`, `mauve`, `teal`, `red`, `yellow` and `pink`. For gridlines, use `surface0`/`surface1`. For axis labels, use `subtext0`.
+### Charts and series
+
+Give chart series these colors in order: `blue`, `green`, `peach`, `mauve`, `teal`, `red`, `yellow` and `pink`. For gridlines, use `surface0`/`surface1`. For axis labels, use `subtext0`.
 
 ## How to implement it
 
-1. **CSS / web:** copy [`palette.css`](palette.css) from this folder into the project. It defines
+1. CSS and web: copy [`palette.css`](palette.css) from this folder into the project. It defines
    `--ctp-<color>` for every color in four classes (`.latte`, `.frappe`, `.macchiato`, `.mocha`). Put a
    flavor class on `<html>`, or on any container. Then map the app's own tokens onto it, for example
    `--bg: var(--ctp-base); --fg: var(--ctp-text); --link: var(--ctp-blue);`. To follow the OS theme, apply
    `.latte` by default and `.mocha` under `@media (prefers-color-scheme: dark)`.
-2. **JS / TS build:** use `@catppuccin/palette` (`flavors.mocha.colors.base.hex`) instead of hardcoding values.
-   **Tailwind:** use `@catppuccin/tailwindcss` (classes like `bg-base text-text`).
-3. **Known tools** (terminal, editor, syntax highlighting): check for an official port at
+2. JS and TS builds: use `@catppuccin/palette` (`flavors.mocha.colors.base.hex`) instead of hardcoding values.
+   With Tailwind, use `@catppuccin/tailwindcss` (classes like `bg-base text-text`).
+3. Known tools (terminal, editor, syntax highlighting): check for an official port at
    `github.com/catppuccin/<tool>` before writing one by hand. For example, `@catppuccin/highlightjs` covers code blocks.
-4. **Check contrast:** `subtext0` and `overlay*` are only for secondary content. Don't use them for body text.
+4. Contrast: `subtext0` and `overlay*` are for secondary content only, never body text.
 
 ## Reference: mdBook mapping (one project's full setup, to use as a pattern)
 

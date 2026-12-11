@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "cuppa",
-  "description": "A router for UI work and a growing toolkit for every app: cuppa-ui hands design, polish, animation and accessibility to Impeccable, Emil Kowalski or Jakub Krehel and holds colour palettes (Catppuccin first); a library of shared modules including the UI kit; a harness that syncs and checks them across your projects; and a playbook of learnings that projects write back to.",
-  "version": "0.10.0",
+  "description": "A guide for building apps in any stack: cuppa-ui routes design, polish, animation and accessibility to Impeccable, Emil Kowalski or Jakub Krehel and holds colour palettes (Catppuccin first); stack guides for Rust, Python and web; a library of shared modules; and a playbook of learnings that projects write back to without their names.",
+  "version": "0.13.0",
   "author": { "name": "Amogh" },
-  "keywords": ["cuppa-ui", "router", "design-skills", "impeccable", "catppuccin", "palettes", "harness", "shared-modules", "playbook", "rust", "pwa"]
+  "keywords": ["cuppa-ui", "router", "design-skills", "impeccable", "catppuccin", "palettes", "shared-modules", "playbook", "rust", "pwa", "stacks"]
 }

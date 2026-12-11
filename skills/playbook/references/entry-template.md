@@ -10,4 +10,4 @@ Newest entries go at the top of a topic file. Keep each one short. Entries are a
 - **Use it when:** <the situation where this saves time>
 ```
 
-Rules: one fact per entry; state what was observed, not what was hoped; no project names or project paths; delete or fix an entry when it stops being true.
+Rules: one fact per entry; state what was observed, not what was hoped; no project names or project paths (`learn` refuses entries that name a project from the local project list); delete or fix an entry when it stops being true.

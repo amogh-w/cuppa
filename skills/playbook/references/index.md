@@ -14,6 +14,6 @@ One line per topic. Learnings are grouped by topic, not by project. A topic hold
 | Themes, templates and forks | `themes-and-forks.md` | Extending other people's code, upstream compatibility, theme development |
 | Dev environment | `dev-environment.md` | Running dev builds beside releases, hot reload, shells, plugin source |
 | Stacks: Rust, Python, web | `../../stacks/SKILL.md` | How to build with each stack and what was learned (own skill) |
-| Shared code, UI kit and UI routing | `../../shared/SKILL.md`, `../../cuppa-ui/SKILL.md` | Shared modules, the UI kit (`shared/ui-kit`) and the cuppa-ui router (own skills) |
+| Shared code and UI routing | `../../shared/SKILL.md`, `../../cuppa-ui/SKILL.md` | Shared modules and the cuppa-ui router (own skills) |
 
 Topics not yet written down: add them as they come up (a platform, a protocol, a tool, a recurring failure).

@@ -1,12 +1,12 @@
 # Web
 
-How to build web front ends (React, Vite, Tailwind, PWA pages), and what earlier projects learned. Advice, not rules. Design, motion and accessibility go through the `cuppa-ui` router to the design skills; the shared Tailwind UI kit is `shared/ui-kit` (docs in `shared/ui-kit/docs`).
+How to build web front ends (React, Vite, Tailwind, PWA pages) and what earlier projects learned, as advice to follow where it fits. Design, motion and accessibility go through the `cuppa-ui` router to the design skills, and colours come from a palette in `cuppa-ui`.
 
 ## Setup
 
-- A React app: Vite with React and TypeScript (`npm create vite@latest`). Tailwind v4 through `@tailwindcss/vite`.
-- A page served by another program (a Rust or Python server): no framework; the UI kit's `init.mjs`, the Tailwind CLI, and the built CSS and icons committed beside the page.
-- Everything the page needs is local: no CDN scripts, fonts or images.
+- For a React app, use Vite with React and TypeScript (`npm create vite@latest`) and Tailwind v4 through `@tailwindcss/vite`.
+- For a page served by another program (a Rust or Python server), skip the framework. Build the CSS with the Tailwind CLI and commit it, with any icon sprite, beside the page.
+- Keep everything the page needs local, with no CDN scripts, fonts or images.
 
 ## Worth running before you ship
 
@@ -22,7 +22,7 @@ Then load the page at phone size (390x844) in a light and a dark theme and watch
 
 ## One self-contained page, no CDN
 
-- **Detail:** Assemble the page from parts in the build step and embed it in the binary with `include_str!`; commit generated CSS and icon sprites, rebuild with `npm run build`, and never edit a generated file. Tailwind finds a class only if it appears whole in the markup or script. With the UI kit, build markup from kit classes and keep Tailwind utilities for layout.
+- **Detail:** Assemble the page from parts in the build step and embed it in the binary with `include_str!`; commit generated CSS and icon sprites, rebuild with `npm run build`, and never edit a generated file. Tailwind finds a class only if it appears whole in the markup or script. Build the components the design skills suggest, from the palette's colours.
 
 ## Cache names come from a hash, not a hand-written version
 
@@ -47,7 +47,7 @@ Then load the page at phone size (390x844) in a light and a dark theme and watch
 
 ## Confirm disruptive actions in the app, not the browser
 
-- **Detail:** Use the kit's confirm dialog for every disruptive or hard-to-undo action, never `window.confirm`. Open generated PDFs inline in a new tab with `rel="noopener"`; the browser's viewer saves and prints.
+- **Detail:** Use the app's own confirm dialog (a native `<dialog>`) for every disruptive or hard-to-undo action, never `window.confirm`. Open generated PDFs inline in a new tab with `rel="noopener"`; the browser's viewer saves and prints.
 
 ## Drag and drop
 

@@ -1,13 +1,14 @@
 # Phone remote apps
 
-Apps driven from a phone on the same network: a small server on the computer serves a web page to paired phones. Language-neutral; the shared modules (`pairing`, `dashboard`, `tray`, `netguard`, `applog`, `phone-link`, `sleep-timer`) implement much of this in Rust. Entries use `entry-template.md`, newest first.
+Apps driven from a phone on the same network, where a small server on the computer serves a web page to paired phones. The pattern works in any language, and the shared modules (`pairing`, `dashboard`, `tray`, `netguard`, `applog`, `phone-link`, `sleep-timer`) implement much of this in Rust. Entries use `entry-template.md`, newest first.
 
 ## Setting one up with the shared modules
 
-1. `harness.mjs init <dir> --id <id> --stack rust,web`, then add the project to `harness.json` with the kit and the modules it takes, for example `"modules": { "pairing": { "rs": "src", "js": "web" }, "dashboard": { "rs": "src", "js": "web", "html": "web" }, "tray": { "rs": "src" }, "netguard": { "rs": "src" }, "applog": { "rs": "src" }, "phone-link": { "js": "web" } }`.
+1. `cuppa.mjs init <dir> --id <id> --stack rust,web`, then add the project to `cuppa.json` with the modules it takes, for example `"modules": { "pairing": { "rs": "src", "js": "web" }, "dashboard": { "rs": "src", "js": "web", "html": "web" }, "tray": { "rs": "src" }, "netguard": { "rs": "src" }, "applog": { "rs": "src" }, "phone-link": { "js": "web" } }`.
 2. Keep the pairing screen inside the page as a region: `"regions": { "pair-screen.html": { "file": "web/index.html", "marker": "pair-screen" } }` and `<!-- cuppa:pair-screen:start -->` / `<!-- cuppa:pair-screen:end -->` on two lines in the page, then `sync --write`.
 3. In `src/lib.rs`: the `pub mod` lines for the modules, `PAIRING_COOKIE` and `APP_NAME`; implement `pairroutes::PairHost` and `admin::AdminHost` for the app state; merge `pairroutes::routes()` and `admin::routes()`; let the guard pass `pairroutes::PUBLIC_PATHS` and `admin::is_admin_path`. `main.rs` calls `shell::single_instance`, `shell::run_tray` and handles `--startup` and `--restarted` (copy an existing project's).
-4. Add the protocol contract (below): `tests/fixtures/protocol.json`, `tests/protocol.rs`, `tests/frontend_protocol.test.mjs`.
+4. The dashboard serves `app.css`, `ui.js`, `theme.js` and an icon sprite from the app's embedded assets; supply files with those names or change `admin.html` in the copy.
+5. Add the protocol contract (below): `tests/fixtures/protocol.json`, `tests/protocol.rs`, `tests/frontend_protocol.test.mjs`.
 
 ## Rules worth keeping
 
@@ -18,17 +19,17 @@ Apps driven from a phone on the same network: a small server on the computer ser
 
 ## README shared text
 
-Apps built on the shared modules describe the same behaviour in the same words, so a reader who knows one knows the others. Only the name, port and defaults change.
+Apps built on the shared modules describe the same behaviour in the same words. Only the name, port and defaults change between them.
 
-**Tray and dashboard**
+### Tray and dashboard
 
 > The tray icon (near the clock) opens the dashboard and has Pair a phone, Copy phone link, Pause pairing, Start with Windows, Open log folder, Restart and Exit. The dashboard is at `http://127.0.0.1:<port>/admin` and opens only on the PC itself. It lists paired devices, adds a device (with an optional name), renames and removes devices, and pauses pairing. Only one copy runs per port: starting it again opens the dashboard of the running one. Start with Windows launches it quietly (no dashboard). Closing the console or launcher window does not stop it; use Exit in the tray.
 
-**Pairing**
+### Pairing
 
 > A phone pairs once, then stays paired until it is removed. The dashboard shows one offer with three ways in: a 6-digit code to type (no camera needed), a QR code, and a link. An offer lasts 5 minutes and works once. Five wrong codes in a row pause pairing for 5 minutes. Each phone gets its own key; only a hash of it is kept on the PC. Pause pairing stops new phones without disconnecting the paired ones.
 
-**Sleep timer**
+### Sleep timer
 
 > Choose 10 sec (a test), 15, 30 or 45 min, 1 or 2 hours, or the end of the episode. The PC keeps the countdown, so it still sleeps if the phone disconnects, and every connected phone shows the same timer. An end-of-episode timer waits while the episode is still playing (paused, for example). It can be cancelled at any time.
 

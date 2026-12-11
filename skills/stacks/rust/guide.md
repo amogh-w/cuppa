@@ -1,11 +1,11 @@
 # Rust
 
-How to build with Rust, and what earlier projects learned. Advice, not rules. Windows platform facts are in the playbook's `windows.md`; phone-driven servers are in `phone-remote-apps.md`.
+How to build with Rust and what earlier projects learned, as advice to follow where it fits. Facts about the Windows platform are in the playbook's `windows.md`, and phone-driven servers are in `phone-remote-apps.md`.
 
 ## Setup
 
-- Toolchain from [rustup](https://rustup.rs). Format with the `rustfmt.toml` that `init` writes (width 120, `use_small_heuristics = "Max"`).
-- A server is usually axum on tokio; keep `src/lib.rs` (the app) separate from `src/main.rs` (startup), so tests can use the app.
+- Install the toolchain with [rustup](https://rustup.rs). Format with the `rustfmt.toml` that `init` writes (width 120, `use_small_heuristics = "Max"`).
+- Servers have used axum on tokio. Keep the app in `src/lib.rs` and the startup code in `src/main.rs`, so tests can use the app.
 
 ## Worth running before you ship
 
